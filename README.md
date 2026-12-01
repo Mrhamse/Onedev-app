@@ -22,7 +22,7 @@ npm run build    # lager ferdig versjon i dist/ (sjekker også TypeScript-feil)
 | Språkvalg (norsk, engelsk, polsk, litauisk, latvisk, rumensk) – hele appen bytter språk | `src/i18n/translations.ts` |
 | Innlogging med jobbkonto + SMS-kode + passnøkkel | `src/screens/Onboarding.tsx` |
 | Hjem med dagsplan, neste oppdrag og fast bunnmeny | `src/screens/Home.tsx`, `src/components/ui.tsx` |
-| Kart, posisjon som følger vakta, pause, veibeskrivelse | `src/screens/MapScreens.tsx` |
+| Kart med OpenStreetMap (Leaflet) + adresseoppslag via Kartverket/Geonorge | `src/geo/`, `src/screens/MapScreens.tsx` |
 | Snakk inn jobben (ekte talegjenkjenning i Chrome/Edge/Safari), talekommandoer, tidtaking | `src/screens/Voice.tsx` |
 | Vakt med tidtaker, statistikk og logg | `src/screens/ShiftProfile.tsx` |
 | Tilstand (lagres i nettleseren) og navigasjon | `src/state/AppContext.tsx` |
