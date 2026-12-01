@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useApp } from '../state/AppContext';
+import { JOBS } from '../data/jobs';
 import type { Tab } from '../state/AppContext';
 
 // ---------- Ikoner (SVG-strek, 24x24) ----------
@@ -76,22 +77,41 @@ export function Page({ children, nav, bottom, className = '' }: { children: Reac
 
 // ---------- Fast bunnmeny ----------
 export function BottomNav({ active }: { active: Tab }) {
-  const { tab, go, t, nextJob } = useApp();
-  const item = (id: Tab, icon: IconName, label: string) => (
-    <button className={`nav-item${active === id ? ' active' : ''}`} onClick={() => tab(id)} aria-current={active === id ? 'page' : undefined}>
-      <Icon name={icon} size={22} stroke={active === id ? 2.2 : 1.8} />
+  const { tab, go, t, nextJob, screen, jobs, shiftStart, paused } = useApp();
+  const left = JOBS.filter(j => !jobs[j.id]?.done).length;
+  const shift = !shiftStart ? null : paused ? 'paused' : 'on';
+
+  // Trykk på fanen du allerede står på = rull til toppen. Ellers: gå til fanen (tømmer historikken).
+  const press = (id: Tab) => {
+    if ('vibrate' in navigator) navigator.vibrate(8);
+    if (screen.name === id) {
+      document.querySelector('.page-body')?.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    tab(id);
+  };
+
+  const item = (id: Tab, icon: IconName, label: string, mark?: ReactNode) => (
+    <button className={`nav-item${active === id ? ' active' : ''}`} onClick={() => press(id)} aria-current={active === id ? 'page' : undefined}>
+      <span className="nav-icon">
+        <Icon name={icon} size={22} stroke={active === id ? 2.2 : 1.8} />
+        {mark}
+      </span>
       <span>{label}</span>
     </button>
   );
+
   const job = nextJob();
   return (
-    <nav className="bottom-nav">
-      {item('home', 'home', t('tabHome'))}
+    <nav className="bottom-nav" aria-label="Hovedmeny">
+      {item('home', 'home', t('tabHome'),
+        shiftStart && left > 0 ? <span className="nav-badge" aria-label={t('jobsLeft', { n: left })}>{left}</span> : null)}
       {item('map', 'map', t('tabMap'))}
       <button className="nav-mic" aria-label={t('tabTalk')} onClick={() => go({ name: 'voice', jobId: job?.id ?? 'kitchen' })}>
         <Icon name="mic" size={26} color="#fff" />
       </button>
-      {item('shift', 'clock', t('tabShift'))}
+      {item('shift', 'clock', t('tabShift'),
+        shift ? <span className={`nav-dot ${shift}`} aria-label={shift === 'on' ? t('sharingFollows') : t('onBreak')} /> : null)}
       {item('profile', 'user', t('tabMe'))}
     </nav>
   );
