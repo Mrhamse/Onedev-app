@@ -142,7 +142,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         else addEvent('evDoneVoice', { jobId: job.id });
       }
     },
-    undoDone: (jobId) => patch(d => ({ jobs: { ...d.jobs, [jobId]: { ...d.jobs[jobId], done: false, doneAt: undefined, regSeconds: undefined, byVoice: undefined } }, events: d.events.slice(0, -1) })),
+    undoDone: (jobId) => patch(d => {
+      // Finn den siste hendelsen i vaktloggen som gjelder akkurat denne jobben.
+      // Før fjernet vi bare den siste hendelsen, som kunne være en pause.
+      const i = d.events.map(e => e.vars?.jobId).lastIndexOf(jobId);
+      return {
+        jobs: { ...d.jobs, [jobId]: { ...d.jobs[jobId], done: false, doneAt: undefined, regSeconds: undefined, byVoice: undefined } },
+        events: i >= 0 ? d.events.filter((_, k) => k !== i) : d.events,
+      };
+    }),
     addPhoto: (jobId) => patch(d => ({ jobs: { ...d.jobs, [jobId]: { ...d.jobs[jobId], photos: d.jobs[jobId].photos + 1 } } })),
     nextJob: () => JOBS.find(j => !data.jobs[j.id]?.done),
     resetDemo: () => { const lang = data.lang; setData({ ...fresh(), lang }); reset({ name: 'language' }); },
