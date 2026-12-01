@@ -1,4 +1,4 @@
-# src/geo/ – kart og adresser (#62749)
+# src/geo/ – kart og adresser 
 
 Denne mappa er det jeg (Sadiq) lagde til backlog-saken om ekte kart.
 
