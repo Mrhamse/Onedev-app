@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { JOBS, SHIFT, USER } from '../data/jobs';
 import type { Job } from '../data/jobs';
@@ -36,6 +37,12 @@ export function HomeScreen() {
   const left = JOBS.filter(j => !jobs[j.id]?.done).length;
   const hour = new Date().getHours();
 
+  // Åpne oppdrag: de som ikke er ferdige. Når vakta er startet, ligger neste
+  // oppdrag i et eget kort øverst, og da tar vi det ikke med i lista også.
+  const openList = JOBS.filter(j => !jobs[j.id]?.done && !(shiftStart && next && j.id === next.id));
+  // Fullførte oppdrag vises i en egen liste, så brukeren ser at registreringen er lagret.
+  const doneList = JOBS.filter(j => jobs[j.id]?.done);
+
   return (
     <Page nav="home">
       <header className="greet">
@@ -66,18 +73,43 @@ export function HomeScreen() {
       )}
       {shiftStart && !next && <div className="card center">{t('allDone')}</div>}
 
-      <div className="section-head"><span>{shiftStart ? t('restOfDay') : t('todaysJobs')}</span><button className="link" onClick={() => tab('map')}>{t('seeMap')}</button></div>
+      {/* Liste 1: åpne oppdrag. Etter vaktstart heter den «Resten av dagen» som før. */}
+      <div className="section-head"><span>{shiftStart ? t('restOfDay') : t('openJobs', { n: openList.length })}</span><button className="link" onClick={() => tab('map')}>{t('seeMap')}</button></div>
       <div className="stack-8">
-        {JOBS.filter(j => !(shiftStart && next && j.id === next.id)).map(j => <JobRow key={j.id} job={j} />)}
+        {openList.map(j => <JobRow key={j.id} job={j} />)}
       </div>
+
+      {/* Liste 2: fullførte oppdrag. Vises bare når minst ett oppdrag er ferdig. */}
+      {doneList.length > 0 && (
+        <>
+          <div className="section-head"><span>{t('doneJobs', { n: doneList.length })}</span></div>
+          <div className="stack-8">
+            {doneList.map(j => <JobRow key={j.id} job={j} />)}
+          </div>
+        </>
+      )}
     </Page>
   );
 }
 
 export function JobScreen({ jobId }: { jobId: string }) {
-  const { t, back, go, jobs } = useApp();
+  const { t, back, go, reset, jobs, markDone, undoDone, showToast } = useApp();
   const job = JOBS.find(j => j.id === jobId)!;
   const st = jobs[jobId];
+
+  // Tidspunktet oppdraget ble åpnet. Vi bruker det til å måle hvor lang tid
+  // registreringen tar (sprintmålet er under 30 sekunder).
+  // useState med en funksjon gjør at verdien bare settes én gang, når skjermen åpnes.
+  const [openedAt] = useState(() => Date.now());
+
+  // «Fullført» med ett trykk: lagrer jobben som ferdig, går tilbake til Hjem og
+  // viser et varsel med «Angre» i 8 sekunder, så et feiltrykk er lett å rette.
+  const complete = () => {
+    const sec = Math.round((Date.now() - openedAt) / 1000);
+    markDone(jobId, { regSeconds: sec }); // lagres i localStorage via AppContext
+    reset({ name: 'home' });
+    showToast({ text: t('registeredIn', { n: sec }), undo: () => undoDone(jobId) }, 8000);
+  };
   return (
     <Page nav="home">
       <BackLink label={t('jobsBack')} onClick={back} />
@@ -97,6 +129,17 @@ export function JobScreen({ jobId }: { jobId: string }) {
         <Button icon="phone" variant="secondary" onClick={() => go({ name: 'call', jobId })}>{t('call')}</Button>
       </div>
       <div className="section-head"><span>{t('registerJob')}</span></div>
+      {/* Er jobben lagret, viser vi når den ble lagret og en Angre-knapp.
+          Ellers viser vi den store Fullført-knappen. Den ligger øverst i seksjonen,
+          fordi den faste bunnmenyen dekker den nederste delen av skjermen. */}
+      {st?.done ? (
+        <>
+          <div className="info"><Icon name="check" size={18} color="var(--ok)" stroke={2.4} />{t('savedAt', { time: st.doneAt ?? '' })}</div>
+          <Button variant="ghost" onClick={() => undoDone(jobId)}>{t('undo')}</Button>
+        </>
+      ) : (
+        <Button icon="check" onClick={complete}>{t('markDoneBtn')}</Button>
+      )}
       <div className="reg-grid">
         <button className="reg-btn main" onClick={() => go({ name: 'voice', jobId })}><Icon name="mic" size={24} />{t('speak')}</button>
         <button className="reg-btn" onClick={() => go({ name: 'review', jobId, startedAt: Date.now() })}><Icon name="edit" size={24} />{t('write')}</button>
