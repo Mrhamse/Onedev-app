@@ -176,22 +176,40 @@ small { display: block; font-size: 12.5px; color: var(--sub); line-height: 1.35;
 .toast-undo { color: #7dd3dc; font-weight: 700; font-size: 14px; }
 .page:not(:has(.bottom-nav)) .toast { bottom: 24px; }
 
-/* Kart */
+/* Kart (Leaflet + OSM) */
 .map-page .page-body { padding: 0; }
-.map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.me-pulse { animation: mepulse 2s infinite; transform-origin: 175px 610px; }
-@keyframes mepulse { 50% { opacity: .05; } }
-.float-card { position: absolute; left: 14px; right: 14px; background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; gap: 10px; align-items: center; z-index: 2; }
+.job-map { position: absolute; inset: 0; z-index: 0; }
+.job-map.dim::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.4); pointer-events: none; z-index: 400; }
+.job-map-el { width: 100%; height: 100%; }
+.job-map .leaflet-control-attribution { font-size: 10px; max-width: 70%; }
+.onedev-pin { background: transparent !important; border: 0 !important; }
+.onedev-pin-inner {
+  width: 34px; height: 34px; border-radius: 50%; color: #fff; font: 700 14px/34px Inter, system-ui, sans-serif;
+  text-align: center; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.onedev-me { background: transparent !important; border: 0 !important; }
+.onedev-me-inner {
+  width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.25);
+}
+.onedev-me-inner.on {
+  box-shadow: 0 0 0 8px rgba(37,99,235,.22), 0 2px 6px rgba(0,0,0,.2);
+}
+.float-card { position: absolute; left: 14px; right: 14px; background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; gap: 10px; align-items: center; z-index: 500; }
 .float-card.top { top: max(14px, env(safe-area-inset-top)); }
 .float-card.top b { font-size: 14px; display: block; }
 .float-card.bottom { bottom: 92px; flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; border-radius: 20px; }
 .float-card.bottom b { font-size: 16px; display: block; }
+.gps-retry-link {
+  display: inline-block; margin-top: 4px; padding: 0; border: 0; background: none;
+  color: var(--pr); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer;
+}
 .mini-btn { display: inline-flex; gap: 5px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--sf); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .mini-btn.primary { background: var(--pr); color: #fff; }
 .num-badge { width: 34px; height: 34px; border-radius: 50%; background: var(--pr); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
-.nav-instruction { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; right: 14px; background: var(--pr); color: #fff; border-radius: 18px; padding: 16px; display: flex; gap: 14px; align-items: center; box-shadow: var(--shadow); }
+.nav-instruction { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; right: 14px; background: var(--pr); color: #fff; border-radius: 18px; padding: 16px; display: flex; gap: 14px; align-items: center; box-shadow: var(--shadow); z-index: 500; }
 .nav-instruction b { font-size: 22px; display: block; } .nav-instruction span { color: #cfe6e8; font-size: 15px; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,.1); padding: 18px 20px max(28px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,.1); padding: 18px 20px max(28px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 500; }
 .sheet.col { flex-direction: column; align-items: center; }
 .sheet .big { font-size: 22px; display: block; }
 .end-btn { background: var(--erl); color: var(--er); font-weight: 700; padding: 12px 18px; border-radius: 12px; }
