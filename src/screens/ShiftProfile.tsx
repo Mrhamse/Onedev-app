@@ -37,7 +37,7 @@ export function ShiftScreen() {
       <section className="shift-card">
         <small>{t('onShiftSinceCaps', { time: since })}</small>
         <div className="shift-time">{t('hoursMin', { h: Math.floor(mins / 60), m: mins % 60 })}</div>
-        <p>{paused ? t('pausedTitle') : t('autoOff', { time: SHIFT.to })}</p>
+        <p>{paused ? t('pausedTitle') : t('autoOff')}</p>
         <div className="row-10">
           <button className="sc-btn" onClick={togglePause}><Icon name={paused ? 'play' : 'pause'} size={18} stroke={2.2} />{paused ? t('resume') : t('takeBreak')}</button>
           <button className="sc-btn light" onClick={() => { endShift(); go({ name: 'shiftEnded' }); }}>{t('endShift')}</button>
