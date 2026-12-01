@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../state/AppContext';
-import { JOBS, SHIFT } from '../data/jobs';
+import { JOBS } from '../data/jobs';
 import { JobMap, distanceMeters, formatDistance, useLiveLocation } from '../geo';
 import type { LocationFix } from '../geo';
 import { BackLink, Button, Icon, Page } from '../components/ui';
@@ -46,7 +46,7 @@ export function MapScreen() {
   else if (sharing && hasLive && address) statusSub = t('nearAddress', { address: address.label });
   else if (sharing && error === 'denied') statusSub = t('locationDenied');
   else if (sharing && error) statusSub = t('locationDemo');
-  else if (sharing) statusSub = t('autoOff', { time: SHIFT.to });
+  else if (sharing) statusSub = t('autoOff');
 
   return (
     <Page nav="map" className="map-page">
