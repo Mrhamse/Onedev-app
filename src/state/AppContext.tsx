@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import { translations } from '../i18n/translations';
 import type { Key, Lang } from '../i18n/translations';
 import { JOBS } from '../data/jobs';
+import { userByEmail, userById } from '../data/users';
+import type { DemoUser } from '../data/users';
+import type { Role } from '../auth/roles';
 
 // ---------- Skjermer (enkel navigasjon uten router) ----------
 export type Screen =
@@ -35,6 +38,9 @@ interface Persisted {
   lang: Lang;
   hasPasskey: boolean;
   loggedIn: boolean;
+  // Tilgang per rolle: vi lagrer bare HVEM som er logget inn, ikke rollen.
+  // Rollen slås opp fra brukerlista (data/users.ts), så den ikke kan settes direkte.
+  userId: string | null;
   onboarded: boolean;
   shiftStart: number | null;
   paused: boolean;
@@ -45,7 +51,7 @@ interface Persisted {
 
 const STORAGE_KEY = 'onedev-feltapp-v1';
 const fresh = (): Persisted => ({
-  lang: 'no', hasPasskey: false, loggedIn: false, onboarded: false, shiftStart: null, paused: false, shiftEndedSummary: null,
+  lang: 'no', hasPasskey: false, loggedIn: false, userId: null, onboarded: false, shiftStart: null, paused: false, shiftEndedSummary: null,
   jobs: Object.fromEntries(JOBS.map((j, i) => [j.id, i === 0 ? { done: true, doneAt: '08:47', regSeconds: 24, photos: 1 } : { done: false, photos: 0 }])),
   events: [],
 });
@@ -67,7 +73,9 @@ interface Ctx extends Persisted {
   tab: (t: Tab) => void;
   t: (k: Key, vars?: Record<string, string | number>) => string;
   setLang: (l: Lang) => void;
-  login: () => void;
+  user: DemoUser; // innlogget demobruker
+  role: Role;     // rollen til innlogget bruker (brukes med can() fra auth/roles.ts)
+  login: (email: string) => void;
   finishOnboarding: (withPasskey: boolean) => void;
   logout: () => void;
   startShift: () => void;
@@ -125,7 +133,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ...data, screen: stack[stack.length - 1], go, back, reset, tab, t, toast, showToast, avgSeconds,
     hideToast: () => { window.clearTimeout(toastTimer.current); setToast(null); },
     setLang: (lang) => patch({ lang }),
-    login: () => patch({ loggedIn: true }),
+    // Innlogget bruker og rolle. Ukjent bruker gir ansatt (laveste tilgang).
+    user: userById(data.userId),
+    role: userById(data.userId).role,
+    // Logg inn: finn demobrukeren som hører til e-posten og husk id-en.
+    login: (email) => patch({ loggedIn: true, userId: userByEmail(email).id }),
     finishOnboarding: (withPasskey) => patch({ onboarded: true, hasPasskey: withPasskey }),
     logout: () => { patch({ loggedIn: true }); reset(data.hasPasskey ? { name: 'relogin' } : { name: 'login' }); },
     startShift: () => { patch({ shiftStart: Date.now(), paused: false, shiftEndedSummary: null, events: [] }); addEvent('evStart'); },

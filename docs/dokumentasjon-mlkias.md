@@ -57,4 +57,59 @@ Tips: «Tilbakestill demo» nederst under **Meg** setter alt tilbake til start.
 
 ## Oppgave 2: Tilgang per rolle (5 poeng)
 
-_Ikke startet. Fylles ut når vi jobber med den._
+**Brukerhistorie:** Som bedrift vil vi at leder og ansatt ser forskjellige ting, så ingen ser mer enn de trenger.
+Posisjon og kundedata er personopplysninger etter GDPR.
+
+**Gren:** `mlkias/tilgang-per-rolle`
+
+### Tilgangsmatrise (godkjent)
+
+| | Ansatt | Leder |
+|---|---|---|
+| Egne oppdrag og kundedata | ✅ | ✅ |
+| Andres oppdrag (bare tid, oppdrag, ansatt, status) | ❌ | ✅ |
+| Ansattes posisjon | ❌ | ✅ bare på vakt og ikke i pause |
+| Andres talenotater og bilder | ❌ | ❌ (dataminimering) |
+
+**Prinsipp:** minst mulig tilgang (*least privilege*). Alt er forbudt med mindre rollen eksplisitt har lov.
+Ukjent bruker får laveste rolle (ansatt), aldri leder.
+
+### Hva som er endret
+
+| Fil | Endring | Hvorfor |
+|---|---|---|
+| `src/auth/roles.ts` (ny) | Rollene, tilgangsmatrisen, `can(rolle, tillatelse)` og `canSeePosition()`. | All tilgangslogikk på ett sted. Lett å forklare, teste og flytte til en server. Web-huben skal bruke den samme fila. |
+| `src/data/users.ts` (ny) | Demobrukerne (Demo Ansatt, Demo Leder, Demo Ansatt 2) med `@example.com`-e-post, og `TEAM_JOBS` som bare lederen ser. | Bare demodata. example.com er reservert for eksempler. |
+| `src/data/jobs.ts` (delt) | Nytt felt `assignedTo` på hvert oppdrag. | Appen må vite hvem oppdraget tilhører. |
+| `src/state/AppContext.tsx` (delt) | Lagrer `userId` og gir `user` og `role`. `login(email)` finner riktig demobruker. | Vi lagrer bare hvem som er logget inn, ikke rollen. Rollen slås opp fra brukerlista. |
+| `src/screens/Onboarding.tsx` (delt) | «Fyll ut automatisk» er byttet ut med to lenker: «Demo: ansatt» og «Demo: leder». | Gjør det mulig å vise forskjellen på rollene i demoen. |
+| `src/screens/Home.tsx` | Listene viser bare oppdrag brukeren har lov til å se. Leder får seksjonen «TEAMETS OPPDRAG». Åpner man et oppdrag uten tilgang, vises «Du har ikke tilgang». | Tilgang sjekkes både i lista og der dataene vises. Å bare skjule en lenke er ikke nok. |
+| `src/i18n/translations.ts` (delt) | 5 nye nøkler (`demoEmployee`, `demoLeader`, `teamJobs`, `assignedTo`, `noAccess`) på alle 6 språk. | Språkvalget skal fortsatt virke. |
+
+### Slik tester du (hvor i appen)
+
+1. Start appen: `npm.cmd run dev` og åpne http://localhost:5173
+2. Er du allerede innlogget: gå til **Meg → Start demoen på nytt**.
+3. **Logg inn som ansatt:** trykk **«Demo: ansatt»** under passordfeltet → Logg inn → SMS → passnøkkel → «Jeg forstår».
+4. **Hjem:** du ser bare dine egne oppdrag. Det finnes **ingen** seksjon «TEAMETS OPPDRAG».
+5. **Start demoen på nytt** under Meg.
+6. **Logg inn som leder:** trykk **«Demo: leder»** → Logg inn → resten som før.
+7. **Hjem:** nederst kommer seksjonen **«TEAMETS OPPDRAG»** med to oppdrag «Tildelt Demo Ansatt 2».
+   Legg merke til at de viser bare tid, oppdrag, ansatt og status, ingen kunde eller adresse, og at de ikke kan åpnes.
+8. Bytt språk under **Meg → Språk** og sjekk at de nye tekstene er oversatt.
+
+Tips: skriver du en annen e-post enn de to demobrukerne, blir du logget inn som ansatt (laveste tilgang).
+
+### Sikkerhet og kjente begrensninger (viktig for rapporten)
+
+- **Rollesjekkene skjer i nettleseren.** De styrer hva appen viser, men hvem som helst kan endre `userId` i `localStorage` via DevTools og få leder-visningen.
+  I en ekte løsning må **serveren** sjekke tilgang på hver forespørsel og bare sende data brukeren har lov til å se.
+  Koden er laget slik at `can()` i `roles.ts` kan flyttes til en backend uten å skrive om skjermene.
+- Vi lagrer bare `userId`, ikke rollen. Det er litt bedre enn å lagre `role: 'leder'`, men det er ikke sikkert.
+- Passordet sjekkes ikke (demo). Det hører til oppgaven «Sikre innloggingen».
+- `canSeePosition()` er laget, men ikke koblet til kartet ennå. Kartet og web-huben eies av andre i teamet.
+
+### Til web-huben (når de er klare)
+
+Web-huben skal bruke `can()` og `canSeePosition()` fra `src/auth/roles.ts`, og `DEMO_USERS` og `TEAM_JOBS` fra `src/data/users.ts`, i stedet for å lage egne regler.
+Da gjelder samme tilgangsmatrise i hele løsningen.

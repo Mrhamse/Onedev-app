@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { JOBS, SHIFT, USER } from '../data/jobs';
 import type { Job } from '../data/jobs';
+import { TEAM_JOBS, userById } from '../data/users';
+import { can } from '../auth/roles';
 import { BackLink, Button, Chip, Icon, Page } from '../components/ui';
 
 const today = (lang: string) =>
@@ -32,16 +34,20 @@ function JobRow({ job }: { job: Job }) {
 }
 
 export function HomeScreen() {
-  const { t, lang, shiftStart, startShift, nextJob, jobs, go, tab } = useApp();
+  const { t, lang, shiftStart, startShift, nextJob, jobs, go, tab, user, role } = useApp();
   const next = nextJob();
   const left = JOBS.filter(j => !jobs[j.id]?.done).length;
   const hour = new Date().getHours();
 
+  // Tilgang per rolle: vis bare oppdrag brukeren har lov til å se.
+  // Egne oppdrag, eller alle hvis rollen har «seAlleOppdrag» (leder).
+  const visible = JOBS.filter(j => j.assignedTo === user.id || can(role, 'seAlleOppdrag'));
+
   // Åpne oppdrag: de som ikke er ferdige. Når vakta er startet, ligger neste
   // oppdrag i et eget kort øverst, og da tar vi det ikke med i lista også.
-  const openList = JOBS.filter(j => !jobs[j.id]?.done && !(shiftStart && next && j.id === next.id));
+  const openList = visible.filter(j => !jobs[j.id]?.done && !(shiftStart && next && j.id === next.id));
   // Fullførte oppdrag vises i en egen liste, så brukeren ser at registreringen er lagret.
-  const doneList = JOBS.filter(j => jobs[j.id]?.done);
+  const doneList = visible.filter(j => jobs[j.id]?.done);
 
   return (
     <Page nav="home">
@@ -88,14 +94,37 @@ export function HomeScreen() {
           </div>
         </>
       )}
+
+      {/* Liste 3: teamets oppdrag. Bare for roller med «seAlleOppdrag» (leder).
+          Viser med vilje bare tid, oppdrag, ansatt og status: ingen kunde,
+          adresse, notater eller bilder (dataminimering etter GDPR).
+          Radene kan ikke åpnes, så lederen kommer ikke videre inn i detaljene. */}
+      {can(role, 'seAlleOppdrag') && (
+        <>
+          <div className="section-head"><span>{t('teamJobs')}</span></div>
+          <div className="stack-8">
+            {TEAM_JOBS.map(tj => (
+              <div key={tj.id} className={`job-row${tj.done ? ' done' : ''}`}>
+                <span className="job-time">{tj.start}</span>
+                <span className="job-text"><b>{t(tj.title)}</b><small>{t('assignedTo', { name: userById(tj.assignedTo).name })}</small></span>
+                {tj.done && <span className="done-badge"><Icon name="check" size={16} stroke={2.6} /></span>}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </Page>
   );
 }
 
 export function JobScreen({ jobId }: { jobId: string }) {
-  const { t, back, go, reset, jobs, markDone, undoDone, showToast } = useApp();
+  const { t, back, go, reset, jobs, markDone, undoDone, showToast, user, role } = useApp();
   const job = JOBS.find(j => j.id === jobId)!;
   const st = jobs[jobId];
+
+  // Tilgang per rolle: sjekk tilgang også når oppdraget åpnes, ikke bare i lista.
+  // Å skjule en lenke er ikke nok; sjekken må skje der dataene vises.
+  const allowed = job.assignedTo === user.id || can(role, 'seAlleOppdrag');
 
   // Tidspunktet oppdraget ble åpnet. Vi bruker det til å måle hvor lang tid
   // registreringen tar (sprintmålet er under 30 sekunder).
@@ -110,6 +139,18 @@ export function JobScreen({ jobId }: { jobId: string }) {
     reset({ name: 'home' });
     showToast({ text: t('registeredIn', { n: sec }), undo: () => undoDone(jobId) }, 8000);
   };
+
+  // Ingen tilgang: vis en melding i stedet for kunde, adresse og notater.
+  // (Ligger etter useState, fordi React krever at hooks kalles i samme rekkefølge hver gang.)
+  if (!allowed) {
+    return (
+      <Page nav="home">
+        <BackLink label={t('jobsBack')} onClick={back} />
+        <div className="card center">{t('noAccess')}</div>
+      </Page>
+    );
+  }
+
   return (
     <Page nav="home">
       <BackLink label={t('jobsBack')} onClick={back} />

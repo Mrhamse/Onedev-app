@@ -41,7 +41,7 @@ export function LoginScreen() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError(t('invalidEmail')); return; }
-    login();
+    login(email); // e-posten bestemmer hvilken demobruker og rolle som logges inn
     go({ name: 'sms' });
   };
 
@@ -65,7 +65,12 @@ export function LoginScreen() {
           </div>
         </label>
         {error && <p className="error">{error}</p>}
-        <button type="button" className="link" onClick={() => { setEmail('ola.nordmann@byggmester.no'); setPw('demo-passord'); setError(''); }}>{t('autofill')}</button>
+        {/* Tilgang per rolle: to demobrukere å velge mellom, så vi kan vise forskjellen
+            på ansatt og leder. E-postene er ikke ekte (example.com). */}
+        <div className="row-10 wrap">
+          <button type="button" className="link" onClick={() => { setEmail('ansatt@example.com'); setPw('demo-passord'); setError(''); }}>{t('demoEmployee')}</button>
+          <button type="button" className="link" onClick={() => { setEmail('leder@example.com'); setPw('demo-passord'); setError(''); }}>{t('demoLeader')}</button>
+        </div>
         <div className="info"><Icon name="msg" size={18} />{t('smsInfo')}</div>
         <p className="small muted">{t('demoNote')}</p>
         <Button type="submit" disabled={!valid}>{t('loginBtn')}</Button>
