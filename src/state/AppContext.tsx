@@ -127,7 +127,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLang: (lang) => patch({ lang }),
     login: () => patch({ loggedIn: true }),
     finishOnboarding: (withPasskey) => patch({ onboarded: true, hasPasskey: withPasskey }),
-    logout: () => { patch({ loggedIn: true }); reset(data.hasPasskey ? { name: 'relogin' } : { name: 'login' }); },
+    logout: () => {
+  patch({ loggedIn: false });
+  reset({ name: 'login' });
+},
     startShift: () => { patch({ shiftStart: Date.now(), paused: false, shiftEndedSummary: null, events: [] }); addEvent('evStart'); },
     togglePause: () => { addEvent(data.paused ? 'evResume' : 'evPause'); patch(d => ({ paused: !d.paused })); },
     endShift: () => {
