@@ -40,9 +40,21 @@ export function LoginScreen() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError(t('invalidEmail')); return; }
-    login();
-    go({ name: 'sms' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  setError(t('invalidEmail'));
+  return;
+}
+
+if (
+  email.trim().toLowerCase() !== 'ola.nordmann@byggmester.no' ||
+  pw !== 'demo-passord'
+) {
+  setError('Feil e-postadresse eller passord.');
+  return;
+}
+
+login();
+go({ name: 'sms' });
   };
 
   return (
