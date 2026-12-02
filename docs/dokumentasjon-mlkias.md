@@ -109,6 +109,18 @@ Tips: skriver du en annen e-post enn de to demobrukerne, blir du logget inn som 
 - Passordet sjekkes ikke (demo). Det hører til oppgaven «Sikre innloggingen».
 - `canSeePosition()` er laget, men ikke koblet til kartet ennå. Kartet og web-huben eies av andre i teamet.
 
+### Merge med main 2.12 (kart fra Sadiq)
+
+Mens denne grenen ventet, ble ekte kart (OpenStreetMap, Geonorge og GPS) merget til `main`.
+Det ga én konflikt i `src/data/jobs.ts`: Sadiq byttet `pin` (tegnet kart) med `coords` (ekte koordinater),
+på de samme linjene som vi la til `assignedTo`.
+
+**Løsning:** Vi beholdt alt fra Sadiq og la `assignedTo: 'u1'` tilbake på hver jobb.
+Etterpå installerte vi de nye pakkene med `npm.cmd ci` (nøyaktige versjoner fra `package-lock.json`),
+og `npm audit` fant 0 sårbarheter. `npm.cmd run build` gikk uten feil.
+
+**Læring:** Hent `main` ofte når flere jobber i de samme delte filene, så konfliktene blir små.
+
 ### Til web-huben (når de er klare)
 
 Web-huben skal bruke `can()` og `canSeePosition()` fra `src/auth/roles.ts`, og `DEMO_USERS` og `TEAM_JOBS` fra `src/data/users.ts`, i stedet for å lage egne regler.
