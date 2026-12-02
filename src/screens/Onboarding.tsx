@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useApp } from '../state/AppContext';
-import { LANGS } from '../i18n/translations';
+import { LANGS, translations } from '../i18n/translations';
 import { BackLink, Button, Icon, Logo, Page } from '../components/ui';
 import { SMS_CODE, USER } from '../data/jobs';
 
@@ -13,7 +13,7 @@ export function LanguageScreen({ fromProfile }: { fromProfile?: boolean }) {
       {fromProfile ? <BackLink label={t('tabMe')} onClick={back} /> : <Logo />}
       <header className="head">
         <h1>{t('chooseLanguage')}</h1>
-        <p className="muted">Velg språk · Choose language · Wybierz język</p>
+        <p className="muted">{LANGS.filter(l => l.code !== lang).map(l => translations[l.code].chooseLanguage).join(' · ')}</p>
       </header>
       <div className="stack-8" role="radiogroup" aria-label={t('chooseLanguage')}>
         {LANGS.map(l => (

@@ -103,7 +103,7 @@ export function BottomNav({ active }: { active: Tab }) {
 
   const job = nextJob();
   return (
-    <nav className="bottom-nav" aria-label="Hovedmeny">
+    <nav className="bottom-nav" aria-label={t('mainMenu')}>
       {item('home', 'home', t('tabHome'),
         shiftStart && left > 0 ? <span className="nav-badge" aria-label={t('jobsLeft', { n: left })}>{left}</span> : null)}
       {item('map', 'map', t('tabMap'))}
@@ -129,10 +129,11 @@ export function ToastView() {
 }
 
 export function Logo() {
+  const { t } = useApp();
   return (
     <div className="logo">
       <div className="logo-mark"><Icon name="shield" color="#fff" size={22} /></div>
-      <div><div className="logo-name">OneDev</div><div className="logo-sub">Dagen i felt</div></div>
+      <div><div className="logo-name">OneDev</div><div className="logo-sub">{t('appTagline')}</div></div>
     </div>
   );
 }

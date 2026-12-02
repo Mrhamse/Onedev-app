@@ -10,6 +10,7 @@ import { lookupMany } from './geonorge';
 import type { LocationFix } from './location';
 import { DEMO_ME, OSLO_CENTER, addOsmTiles, jobMarkerIcon, meMarkerIcon } from './osm';
 import type { LatLng } from './types';
+import { useApp } from '../state/AppContext';
 
 export interface JobMapProps {
   routeTo?: string;
@@ -39,6 +40,7 @@ function paintMap(
     meActive: boolean;
     focusLive: boolean;
     hadLiveBefore: boolean;
+    meTitle: string;
   },
 ) {
   layer.clearLayers();
@@ -68,7 +70,7 @@ function paintMap(
     }
     L.marker([me.lat, me.lon], {
       icon: meMarkerIcon(opts.meActive),
-      title: opts.meActive ? 'Meg (deles)' : 'Meg (skjult)',
+      title: opts.meTitle,
       zIndexOffset: 500,
     }).addTo(layer);
     bounds.push([me.lat, me.lon]);
@@ -109,13 +111,15 @@ export function JobMap({
   meActive = false,
   focusLive = false,
 }: JobMapProps) {
+  const { t } = useApp();
+  const meTitle = meActive ? t('meSharing') : t('meHidden');
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const resolvedRef = useRef<Map<string, LatLng>>(new Map());
   const hadLiveRef = useRef(false);
-  const optsRef = useRef({ routeTo, doneById, meFix, showMe, meActive, focusLive });
-  optsRef.current = { routeTo, doneById, meFix, showMe, meActive, focusLive };
+  const optsRef = useRef({ routeTo, doneById, meFix, showMe, meActive, focusLive, meTitle });
+  optsRef.current = { routeTo, doneById, meFix, showMe, meActive, focusLive, meTitle };
 
   const redraw = () => {
     const map = mapRef.current;
@@ -169,7 +173,7 @@ export function JobMap({
 
   useEffect(() => {
     redraw();
-  }, [routeTo, doneById, meFix?.point.lat, meFix?.point.lon, meFix?.accuracyMeters, showMe, meActive, focusLive]);
+  }, [routeTo, doneById, meFix?.point.lat, meFix?.point.lon, meFix?.accuracyMeters, showMe, meActive, focusLive, meTitle]);
 
   return (
     <div className={`job-map${dim ? ' dim' : ''}`}>
