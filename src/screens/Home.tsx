@@ -16,7 +16,7 @@ function ShiftBanner() {
   return (
     <button className={`shift-banner${paused ? ' paused' : ''}`} onClick={() => tab('shift')}>
       <span className="dot" />
-      <span><b>{paused ? t('onBreak') : t('onShiftSince', { time: since })}</b><small>{paused ? t('breakSub') : t('sharingUntil', { time: SHIFT.to })}</small></span>
+      <span><b>{paused ? t('onBreak') : t('onShiftSince', { time: since })}</b><small>{paused ? t('breakSub') : t('sharingUntil')}</small></span>
     </button>
   );
 }
