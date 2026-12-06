@@ -1,4 +1,6 @@
 import { roleLabels, type OfficeAccount } from '../features/login/demoAccounts';
+// Logoen «Dagen i felt». Vite gjør importen om til riktig filadresse i bygget.
+import logo from '../assets/logo-svart-bakgrunn.svg';
 
 export type OfficeView = 'overview' | 'map';
 
@@ -10,7 +12,8 @@ export function Sidebar({ view, role, onNavigate, onLogout }: {
 }) {
   return (
     <aside className="sidebar">
-      <div className="brand"><strong>OneDev</strong><span>Kontor</span></div>
+      {/* .brand er et grid, så logoen legger seg på egen linje over navnet */}
+      <div className="brand"><img src={logo} alt="Dagen i felt" width={40} height={40} /><strong>OneDev</strong><span>Kontor</span></div>
       <nav aria-label="Arbeidsområde">
         <p className="eyebrow">Arbeidsområde</p>
         <button onClick={() => onNavigate('overview')} aria-current={view === 'overview' ? 'page' : undefined}>Dagens oppdrag</button>
