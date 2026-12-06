@@ -4,6 +4,10 @@ import { useApp } from '../state/AppContext';
 import { LANGS, translations } from '../i18n/translations';
 import { BackLink, Button, Icon, Logo, Page } from '../components/ui';
 import { SMS_CODE, USER } from '../data/jobs';
+// Logoen «Dagen i felt», vist stort på «Hei igjen»-skjermen
+import logo from '../assets/logo-svart-bakgrunn.svg';
+// Stiler bare for personvernskjermen (klasser som starter med pv-)
+import './privacy.css';
 
 // 01 Velg språk (brukes både ved oppstart og fra Meg)
 export function LanguageScreen({ fromProfile }: { fromProfile?: boolean }) {
@@ -146,25 +150,71 @@ export function PasskeyScreen() {
   );
 }
 
-// 07 Dette ser kontoret
+// 07 Hva kontoret ser (personvern)
 export function PrivacyScreen({ fromProfile }: { fromProfile?: boolean }) {
-  const { t, reset, back } = useApp();
+  const { t, reset, back, shiftStart, paused } = useApp();
+
+  // Status for posisjonen følger vakta live:
+  // ikke på vakt = deles ikke, på vakt = deles nå, pause = slått av.
+  const status = !shiftStart
+    ? { on: false, state: t('pvStateOff'), text: t('pvTextOff') }
+    : paused
+      ? { on: false, state: t('pvStatePaused'), text: t('pvTextPaused') }
+      : { on: true, state: t('pvStateOn'), text: t('pvTextOn') };
+
+  // Det som deles med kontoret: tekst til venstre, når det deles til høyre.
+  // Posisjon er uthevet, fordi det er den mest følsomme opplysningen (GDPR).
+  const shared = [
+    { label: t('pvJobs'), value: t('pvAlways'), strong: false },
+    { label: t('pvPhotos'), value: t('pvOnSave'), strong: false },
+    { label: t('pvPosition'), value: t('pvOnlyOnShift'), strong: true },
+  ];
+  // Det som aldri deles med kontoret
+  const never = [t('pvNeverPosition'), t('pvNeverPhone')];
+
   return (
-    <Page bottom={<Button onClick={() => (fromProfile ? back() : reset({ name: 'home' }))}>{fromProfile ? t('close') : t('understand')}</Button>}>
+    <Page className="pv-page" bottom={<Button onClick={() => (fromProfile ? back() : reset({ name: 'home' }))}>{fromProfile ? t('close') : t('understand')}</Button>}>
       {fromProfile && <BackLink label={t('tabMe')} onClick={back} />}
-      <header className="head">
-        <h1>{t('pvTitle')}</h1>
-        <p className="muted">{t('pvSub')}</p>
+
+      {/* 1. Overskrift */}
+      <header>
+        <h1 className="pv-title">{t('pvTitle')}</h1>
+        <p className="pv-sub">{t('pvSub')}</p>
       </header>
-      <section className="box box-ok">
-        <h3>{t('pvSees')}</h3>
-        {(['pvSees1', 'pvSees2', 'pvSees3'] as const).map(k => <div key={k} className="row-10"><Icon name="check" size={18} stroke={2.4} />{t(k)}</div>)}
+
+      {/* 2. Svart statuskort: om posisjonen deles akkurat nå */}
+      <section className="pv-status" aria-live="polite">
+        <div className="pv-status-top">
+          <span className="pv-status-label"><Icon name="pin" size={20} color="#FFFFFF" />{t('pvNow')}</span>
+          <span className="pv-status-state"><span className={`pv-dot${status.on ? ' on' : ''}`} />{status.state}</span>
+        </div>
+        <p className="pv-status-text">{status.text}</p>
       </section>
-      <section className="box box-red">
-        <h3>{t('pvNever')}</h3>
-        {(['pvNever1', 'pvNever2'] as const).map(k => <div key={k} className="row-10"><Icon name="x" size={18} stroke={2.4} />{t(k)}</div>)}
+
+      {/* 3. Deles med kontoret */}
+      <section className="pv-card">
+        <h2 className="pv-card-head">{t('pvSharedHead')}</h2>
+        {shared.map(row => (
+          <div key={row.label} className="pv-row">
+            <span>{row.label}</span>
+            <span className={`pv-row-value${row.strong ? ' strong' : ''}`}>{row.value}</span>
+          </div>
+        ))}
       </section>
-      <div className="card row-12"><Icon name="clock" color="var(--pr)" /><div><b>{t('pvFollow')}</b><p className="small muted">{t('pvFollowSub')}</p></div></div>
+
+      {/* 4. Deles aldri */}
+      <section className="pv-card">
+        <h2 className="pv-card-head">{t('pvNeverHead')}</h2>
+        {never.map(label => (
+          <div key={label} className="pv-row">
+            <span>{label}</span>
+            <span className="pv-row-value">{t('pvNeverValue')}</span>
+          </div>
+        ))}
+      </section>
+
+      {/* 5. Fotnote: adresseoppslaget hos Kartverket (se src/geo/geonorge.ts) */}
+      <p className="pv-note">{t('pvKartverket')}</p>
     </Page>
   );
 }
@@ -177,7 +227,8 @@ export function ReloginScreen() {
   return (
     <Page bottom={<><Button icon="face" onClick={loginNow} disabled={scanning}>{scanning ? t('pkScanning') : t('loginPasskey')}</Button><Button variant="ghost" onClick={() => reset({ name: 'login' })}>{t('useEmail')}</Button></>}>
       <div className="center-col pt-80">
-        <div className="logo-mark big"><Icon name="shield" color="#fff" size={30} /></div>
+        {/* Ny logo «Dagen i felt» i stedet for det gamle skjold-ikonet */}
+        <img src={logo} alt="Dagen i felt" width={56} height={56} />
         <h1 className="center">{t('hiAgain', { name: USER.firstName })}</h1>
         <p className="muted center">{t('lookAtScreen')}</p>
         <button className={`big-icon xl${scanning ? ' pulse' : ''}`} onClick={loginNow} aria-label={t('loginPasskey')}><Icon name="face" size={56} stroke={1.8} /></button>

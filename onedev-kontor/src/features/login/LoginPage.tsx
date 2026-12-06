@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { demoAccounts, roleLabels, type DemoAccount, type OfficeAccount } from './demoAccounts';
 import './login.css';
+// Logoen «Dagen i felt», vist over «OneDev Kontor» på innloggingen
+import logo from '../../assets/logo-svart-bakgrunn.svg';
 
 export function LoginPage({ onLogin, onFailedLogin }: {
   onLogin: (account: OfficeAccount) => void;
@@ -35,6 +37,8 @@ export function LoginPage({ onLogin, onFailedLogin }: {
     <main className="login">
       <div className="login-content">
         <header className="login-copy">
+          {/* Logoen «Dagen i felt» over navnet på innloggingssiden */}
+          <img src={logo} alt="Dagen i felt" width={48} height={48} />
           <p className="login-brand">OneDev Kontor</p>
           <h1>Logg inn</h1>
         </header>
