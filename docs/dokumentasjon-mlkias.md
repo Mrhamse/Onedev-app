@@ -295,3 +295,105 @@ Feilmeldingen er flyttet til oversettelsene. `demoNote` sa «alle e-poster og pa
 
 **Til Karl:** Rollene hans heter fortsatt `staff` og `leader`. Bruk `can()` fra `shared/roles.ts`
 for nye tilgangssjekker i stedet for å sammenligne rollenavn direkte.
+
+### Test av koblingen mellom feltappen og kontorwebben (7.12)
+
+**Hvordan de er koblet:** Feltappen sender ingenting til serveren. Den lagrer jobbene i nettleserens
+`localStorage` (nøkkel `onedev-feltapp-v1`). Kontorwebben leser den samme nøkkelen når feltappen vises
+under kontorwebbens adresse (`/felt/`) i samme nettleser. Begge bruker de samme oppdrags-ID-ene
+(`bath`, `kitchen`, `door`, `heat`). Ingen kode måtte endres for koblingen, bare måten appene startes på.
+
+**Funn:** Før testen kjørte kontorwebben en gammel versjon (fra en testmappe) uten koblet modus,
+og feltappen var startet uten `--base /felt/`. Derfor var appene ikke koblet. De ble stoppet og startet på
+nytt på de samme portene (ingen nye porter åpnet). Alle tjenestene lytter bare på `127.0.0.1` (egen PC).
+
+**Oppstart i PowerShell** (Karls README bruker Mac/Linux-syntaks som ikke virker i PowerShell):
+
+```powershell
+# Terminal 1, i onedev-kontor: serveren
+npm.cmd run dev:api
+# Terminal 2, i roten: feltappen under /felt/
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --base /felt/ --strictPort
+# Terminal 3, i onedev-kontor: kontorwebben koblet til feltappen
+$env:FIELD_APP_PORT = "5173"; npm.cmd run dev -- --port 5174 --strictPort
+```
+
+**Resultat (sjekket med lesende forespørsler):**
+
+| Sjekk | Resultat |
+|---|---|
+| Kontorwebben svarer på http://127.0.0.1:5174 | OK |
+| Feltappen vises via kontorwebben på http://127.0.0.1:5174/felt/ | OK |
+| Begge kjører den nye koden med felles roller | OK |
+| Kontorwebben i koblet modus (`__FIELD_APP_DEMO__`) | `true` |
+| API-et svarer via kontorwebben (`/api/jobs`) | 200 |
+
+**Slik tester du synken selv:** Åpne begge adressene i hver sin fane i samme nettleser. I feltappen: åpne
+Befaring kjøkken, trykk **Fullført** (eller **Skriv** og lagre). I kontorwebben: oppdraget blir fullført.
+Trykk **Angre** i feltappen, og endringen går tilbake på kontoret.
+
+**Begrensning:** Synken virker bare i samme nettleser på samme PC. Mellom ulike enheter må feltappen
+sende registreringene til serveren (`/api/jobs`), og serveren må sjekke rollen. Det er egne backlog-saker.
+
+### Live vaktstatus fra feltappen til kontorwebben (7.12)
+
+**Funn under testen:** «Ansatte»-panelet på kontorwebben viste fast demodata. Ola Nordmann sto alltid som «På vakt»,
+selv om vakta ikke var startet i feltappen. Lederinnsyn brukte den samme faste lista, så en leder kunne slå opp
+posisjonen til Ola selv når han ikke var på vakt. Det bryter personvernløftet vårt (posisjon bare i arbeidstid).
+
+**Løsning:** Når appene er koblet, leser kontorwebben vaktstatusen fra feltappen, på samme måte som oppdragene.
+Bare om vakta er startet og om det er pause leses, ikke posisjon.
+
+| I feltappen | «Ansatte» på kontoret | Lederinnsyn |
+|---|---|---|
+| Vakt ikke startet / avsluttet | Ikke på vakt | Ola kan ikke slås opp |
+| Start vakt | På vakt | Ola kan slås opp |
+| Pause | Pause | Ola kan ikke slås opp |
+
+Når appene **ikke** er koblet, viser kontorwebben demoplanen akkurat som før (Karls oppførsel er uendret).
+
+| Fil | Endring |
+|---|---|
+| `onedev-kontor/src/lib/useFieldShift.ts` (ny) | Leser `shiftStart` og `paused` fra feltappens lagring og oppdaterer når feltappen lagrer |
+| `onedev-kontor/src/features/team/demoShifts.ts` (Karl) | Ola er merket som feltappens bruker. Statusen hans følger feltappen. Ny status «Ikke på vakt». |
+| `onedev-kontor/src/features/overview/Dashboard.tsx` (Karl) | «Ansatte»-panelet bruker live vaktstatus |
+| `onedev-kontor/src/app/App.tsx` (Karl) | Lederinnsyn bruker live vaktstatus, så bare ansatte som er på vakt kan slås opp |
+
+**Sjekket:** `npm.cmd run build` uten feil i begge appene. Kontorwebbens tester består (`test:sync` 3 av 3, `test:contrast` 2 av 2).
+
+**Slik tester du:** Start de tre serverne som over, og åpne kontorwebben og feltappen i hver sin fane i samme nettleser.
+
+1. Feltappen uten vakt: «Ansatte» viser Ola som **Ikke på vakt**. Som leder: Lederinnsyn lar deg ikke velge Ola.
+2. Trykk **Start vakt** i feltappen: Ola blir **På vakt**, og kan velges i Lederinnsyn.
+3. Ta **Pause** under Vakt: Ola blir **Pause**, og kan ikke velges i Lederinnsyn.
+4. **Avslutt vakt**: Ola blir **Ikke på vakt** igjen.
+
+### Personvernløftet synlig også på kontorwebben (7.12)
+
+**Hvorfor:** Feltappen lover den ansatte at posisjonen ikke spores i pauser og etter vakt. Det løftet må også
+være tydelig for kontoret, ikke bare i appen, så lederen vet hva som er lov og hvorfor noen ikke kan slås opp.
+
+| Hvor | Hva som vises |
+|---|---|
+| «Ansatte»-panelet | Linje øverst: «Posisjon deles bare mens den ansatte er på vakt. I pauser, etter vakt og på fridager spores ingen.» |
+| «Ansatte»-panelet, hver ansatt (i dag) | «Posisjon deles» når den ansatte er på vakt, ellers «Posisjon spores ikke» |
+| Lederinnsyn | «Bare ansatte som er på vakt kan slås opp. Ansatte i pause eller etter vakt spores ikke.» |
+| Lederinnsyn, når ingen er på vakt | «Ingen ansatte er på vakt nå, så ingen posisjon kan slås opp.» |
+
+| Fil | Endring |
+|---|---|
+| `onedev-kontor/src/features/team/demoShifts.ts` (Karl) | Nytt felt `tracking` («shared» eller «hidden») for i dag |
+| `onedev-kontor/src/features/team/TeamStatus.tsx` (Karl) | Personvernlinje øverst, og «Posisjon deles / spores ikke» per ansatt |
+| `onedev-kontor/src/features/access/ManagerPanel.tsx` (Karl) | Personvernlinje i Lederinnsyn og tydeligere tekst når ingen er på vakt |
+
+Ingen CSS er endret (bruker Karls eksisterende klasser `muted` og `worker-shift`). `npm.cmd run build` uten feil,
+og kontorwebbens tester består (`test:sync` 3 av 3, `test:contrast` 2 av 2).
+
+**Videre arbeid (backlog-sak til Karl):** Under testen så vi at kontormedarbeider (`staff`) og leder (`leader`)
+har samme tilgang overalt i kontorwebben unntatt Lederinnsyn. Saken «Kontorwebben: ulik tilgang for kontormedarbeider
+og leder» (3 poeng) er lagt i backloggen. Forslag: bare leder ser «Ansatte» (vakter og pauser er personopplysninger om
+de ansatte) og Lederinnsyn. Nye tillatelser legges i `shared/roles.ts` og sjekkes med `can()`.
+
+**Slik tester du:** Åpne «Ansatte» på kontorwebben. Uten vakt i feltappen står det «Posisjon spores ikke» under Ola.
+Start vakt i feltappen: det endres til «Posisjon deles». Ta pause: tilbake til «Posisjon spores ikke».
+Som leder ser du løftet øverst i Lederinnsyn.
