@@ -1,4 +1,5 @@
-import type { Role } from '../auth/roles';
+// Rollene og tilgangsreglene er felles for feltappen og kontorwebben
+import type { Role } from '../../onedev-kontor/shared/roles';
 import type { Key } from '../i18n/translations';
 
 // Demobrukere – IKKE ekte personer.
@@ -9,14 +10,21 @@ export interface DemoUser {
   name: string;
   email: string;
   role: Role;
+  canLogIn: boolean; // om brukeren kan logge inn i feltappen i demoen
 }
 
 export const DEMO_USERS: DemoUser[] = [
-  { id: 'u1', name: 'Demo Ansatt', email: 'ansatt@example.com', role: 'ansatt' },
-  { id: 'u2', name: 'Demo Leder', email: 'leder@example.com', role: 'leder' },
+  { id: 'u1', name: 'Demo Ansatt', email: 'ansatt@example.com', role: 'worker', canLogIn: true },
+  { id: 'u2', name: 'Demo Leder', email: 'leder@example.com', role: 'leader', canLogIn: true },
   // Kan ikke logge inn i demoen. Finnes bare så lederen har andres oppdrag å se.
-  { id: 'u3', name: 'Demo Ansatt 2', email: 'ansatt2@example.com', role: 'ansatt' },
+  { id: 'u3', name: 'Demo Ansatt 2', email: 'ansatt2@example.com', role: 'worker', canLogIn: false },
 ];
+
+// Brukes ved innlogging: finner demobrukeren til e-posten, men bare hvis den
+// kan logge inn. Ukjent e-post gir undefined, og innloggingen avvises.
+export function findLoginUser(email: string): DemoUser | undefined {
+  return DEMO_USERS.find(u => u.canLogIn && u.email === email.trim().toLowerCase());
+}
 
 // Finn brukeren til en e-post. Ukjent e-post gir den vanlige ansatt-brukeren,
 // altså laveste tilgang. Vi gir aldri leder-tilgang "ved et uhell".

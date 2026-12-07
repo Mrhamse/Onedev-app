@@ -1,0 +1,32 @@
+/* Personvernskjermen «Hva kontoret ser».
+   Alle klasser starter med pv-, så stilene bare gjelder denne skjermen.
+   Font og ikoner arves fra resten av appen (styles.css og Icon i ui.tsx). */
+
+/* Lys grå bakgrunn på hele skjermen, også bak knappen nederst */
+.page.pv-page,
+.pv-page .page-bottom { background: #F6F6F4; }
+
+.pv-title { font-size: 26px; font-weight: 700; color: #111111; margin: 0; }
+.pv-sub { font-size: 15px; color: #5C5C5C; margin: 4px 0 0; }
+
+/* Svart statuskort: viser live om posisjonen deles akkurat nå */
+.pv-status { background: #111111; color: #FFFFFF; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.pv-status-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pv-status-label,
+.pv-status-state { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+.pv-status-text { margin: 0; font-size: 14px; line-height: 1.45; color: #D6D6D6; }
+
+/* Prikken ved statusen: oransje når posisjonen deles, grå ellers */
+.pv-dot { width: 10px; height: 10px; border-radius: 50%; background: #8A8A8A; flex: none; }
+.pv-dot.on { background: #E8892B; }
+
+/* Hvite kort med rader: tekst til venstre, status til høyre */
+.pv-card { background: #FFFFFF; border-radius: 16px; padding: 16px 18px; }
+.pv-card-head { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5C5C5C; }
+.pv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 15px; color: #111111; }
+.pv-row + .pv-row { border-top: 1px solid #E6E6E3; }
+.pv-row-value { color: #5C5C5C; text-align: right; flex: none; }
+.pv-row-value.strong { color: #A9580C; font-weight: 700; }
+
+/* Liten fotnote nederst */
+.pv-note { margin: 0; font-size: 12px; color: #5C5C5C; }

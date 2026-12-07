@@ -1,0 +1,123 @@
+.manager-content, .manager-section {
+  display: grid;
+  gap: 14px;
+}
+
+.manager-content {
+  margin-top: 14px;
+}
+
+.manager-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.manager-field {
+  display: grid;
+  flex: 1 1 10rem;
+  min-width: 0;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.manager-field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.manager-field select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.manager-form button:disabled {
+  cursor: default;
+}
+
+.manager-position {
+  display: grid;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  animation: show-content 220ms ease-out;
+}
+
+.manager-position .manager-map {
+  height: clamp(260px, 38vw, 350px);
+  min-height: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+.map-position-dot {
+  background: var(--position);
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--position), 0 0 0 8px color-mix(in srgb, var(--position) 25%, transparent);
+}
+
+.manager-position .map-caption {
+  padding: 0 12px;
+}
+
+.manager-position figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.manager-position-countdown {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-log {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.manager-log p, .manager-log ul {
+  margin-top: 8px;
+}
+
+.manager-log ul {
+  padding: 0;
+  list-style: none;
+}
+
+.manager-log li {
+  display: grid;
+  gap: 3px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.manager-log li + li {
+  border-top: 1px solid var(--line);
+}
+
+.manager-log time {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manager-position {
+    animation: none;
+  }
+}
