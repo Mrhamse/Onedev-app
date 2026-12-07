@@ -1,4 +1,6 @@
-import { roleLabels, type OfficeAccount } from '../features/login/demoAccounts';
+import type { OfficeAccount } from '../features/login/demoAccounts';
+// Rollenavnet hentes fra den felles tilgangsmodulen (samme for feltapp og kontorweb)
+import { ROLE_LABELS } from '../../shared/roles';
 // Logoen «Dagen i felt». Vite gjør importen om til riktig filadresse i bygget.
 import logo from '../assets/logo-svart-bakgrunn.svg';
 
@@ -19,7 +21,7 @@ export function Sidebar({ view, role, onNavigate, onLogout }: {
         <button onClick={() => onNavigate('overview')} aria-current={view === 'overview' ? 'page' : undefined}>Dagens oppdrag</button>
         <button onClick={() => onNavigate('map')} aria-current={view === 'map' ? 'page' : undefined}>Oppdragskart</button>
       </nav>
-      <div className="role"><p className="eyebrow">Tilgang</p><p>{roleLabels[role]}</p></div>
+      <div className="role"><p className="eyebrow">Tilgang</p><p>{ROLE_LABELS[role]}</p></div>
       <button className="logout" onClick={onLogout}>Logg ut</button>
     </aside>
   );

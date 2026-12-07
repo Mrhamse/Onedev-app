@@ -19,6 +19,7 @@ export interface Job {
   km: string;
   // Fallback hvis Geonorge er nede. JobMap prøver å oppdatere live.
   coords: LatLng;
+  assignedTo: string; // id til demobrukeren som har oppdraget (se data/users.ts). Brukes til tilgang per rolle.
 }
 
 // Demodata for én arbeidsdag. Byttes ut med API-kall når backend er klar.
@@ -29,24 +30,28 @@ export const JOBS: Job[] = [
     street: 'Storgata', address: 'Storgata 87, 0182 Oslo', customer: 'Per Olsen', phone: '905 44 118',
     initials: 'PO', minutesAway: 6, km: '1,8',
     coords: { lat: 59.917472689970985, lon: 10.757076731959526 },
+    assignedTo: 'u1',
   },
   {
     id: 'kitchen', start: '10:00', end: '11:00', type: 'typeInspection', title: 'jKitchen', note: 'nKitchen',
     street: 'Kirkegata', address: 'Kirkegata 24, 0153 Oslo', customer: 'Kari Hansen', phone: '912 34 567',
     initials: 'KH', minutesAway: 12, km: '4,2',
     coords: { lat: 59.91121330633828, lon: 10.74485264310285 },
+    assignedTo: 'u1',
   },
   {
     id: 'door', start: '12:30', end: '14:00', type: 'typeInstall', title: 'jDoor', note: 'nDoor',
     street: 'Thereses gate', address: 'Thereses gate 12, 0168 Oslo', customer: 'Ahmed Ali', phone: '934 55 210',
     initials: 'AA', minutesAway: 18, km: '5,6',
     coords: { lat: 59.930713889354976, lon: 10.733815605360455 },
+    assignedTo: 'u1',
   },
   {
     id: 'heat', start: '14:30', end: '15:30', type: 'typeService', title: 'jHeat', note: 'nHeat',
     street: 'Bogstadveien', address: 'Bogstadveien 40, 0355 Oslo', customer: 'Lise Berg', phone: '977 12 300',
     initials: 'LB', minutesAway: 9, km: '2,9',
     coords: { lat: 59.92693469965343, lon: 10.719948179046789 },
+    assignedTo: 'u1',
   },
 ];
 

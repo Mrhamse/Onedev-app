@@ -180,4 +180,220 @@ Alle nye og endrede linjer har kommentarer på norsk som forklarer hva og hvorfo
 
 ## Oppgave 2: Tilgang per rolle (5 poeng)
 
-_Ikke startet. Fylles ut når vi jobber med den._
+**Brukerhistorie:** Som bedrift vil vi at leder og ansatt ser forskjellige ting, så ingen ser mer enn de trenger.
+Posisjon og kundedata er personopplysninger etter GDPR.
+
+**Gren:** `mlkias/tilgang-per-rolle` (påbegynt i sprint 1, ferdigstilt i sprint 2)
+
+**Sprint 2:** Saken ble flyttet til sprint 2 og utvidet. Nå bruker **feltappen og kontorwebben samme rollemodul**,
+og den gamle rollelogikken i begge appene er fjernet. Se «Sprint 2: felles roller for begge appene» lenger ned.
+
+### Tilgangsmatrise (godkjent, felles for begge appene)
+
+| Tillatelse | `worker` (ansatt i felt) | `staff` (kontormedarbeider) | `leader` (leder) |
+|---|---|---|---|
+| Se egne oppdrag | ✅ | ✅ | ✅ |
+| Se alle oppdrag (i feltappen bare tid, oppdrag, ansatt, status) | ❌ | ✅ | ✅ |
+| Se kundedata | ✅ egne | ✅ | ✅ |
+| Bruke kontorwebben | ❌ | ✅ | ✅ |
+| Se ansattes posisjon | ❌ | ❌ | ✅ bare på vakt, ikke i pause |
+| Andres talenotater og bilder | ❌ | ❌ | ❌ (dataminimering) |
+
+**Prinsipp:** minst mulig tilgang (*least privilege*). Alt er forbudt med mindre rollen eksplisitt har lov.
+Ukjent bruker får laveste rolle (ansatt i felt), aldri leder.
+
+### Hva som er endret
+
+| Fil | Endring | Hvorfor |
+|---|---|---|
+| `onedev-kontor/shared/roles.ts` (ny i sprint 2, erstatter `src/auth/roles.ts`) | Rollene, tilgangsmatrisen, `can(rolle, tillatelse)`, `canSeePosition()` og rollenavnene (`ROLE_LABELS`). | All tilgangslogikk ett sted, brukt av begge appene. Lett å forklare, teste og flytte til en server. |
+| `src/data/users.ts` (ny) | Demobrukerne (Demo Ansatt, Demo Leder, Demo Ansatt 2) med `@example.com`-e-post, `findLoginUser()` for innlogging, og `TEAM_JOBS` som bare lederen ser. | Bare demodata. example.com er reservert for eksempler. |
+| `src/data/jobs.ts` (delt) | Nytt felt `assignedTo` på hvert oppdrag. | Appen må vite hvem oppdraget tilhører. |
+| `src/state/AppContext.tsx` (delt) | Lagrer `userId` og gir `user` og `role`. `login(email)` finner riktig demobruker. | Vi lagrer bare hvem som er logget inn, ikke rollen. Rollen slås opp fra brukerlista. |
+| `src/screens/Onboarding.tsx` (delt) | «Fyll ut automatisk» er byttet ut med to lenker: «Demo: ansatt» og «Demo: leder». Innloggingen godtar bare demobrukerne som kan logge inn. | Gjør det mulig å vise forskjellen på rollene i demoen. |
+| `src/screens/Home.tsx` | Listene viser bare oppdrag brukeren har lov til å se. Leder får seksjonen «TEAMETS OPPDRAG». Åpner man et oppdrag uten tilgang, vises «Du har ikke tilgang». | Tilgang sjekkes både i lista og der dataene vises. Å bare skjule en lenke er ikke nok. |
+| `src/i18n/translations.ts` (delt) | 5 nye nøkler (`demoEmployee`, `demoLeader`, `teamJobs`, `assignedTo`, `noAccess`) på alle 6 språk. | Språkvalget skal fortsatt virke. |
+
+### Slik tester du (hvor i appen)
+
+1. Start appen: `npm.cmd run dev` og åpne http://localhost:5173
+2. Er du allerede innlogget: gå til **Meg → Start demoen på nytt**.
+3. **Logg inn som ansatt:** trykk **«Demo: ansatt»** under passordfeltet → Logg inn → SMS → passnøkkel → «Jeg forstår».
+4. **Hjem:** du ser bare dine egne oppdrag. Det finnes **ingen** seksjon «TEAMETS OPPDRAG».
+5. **Start demoen på nytt** under Meg.
+6. **Logg inn som leder:** trykk **«Demo: leder»** → Logg inn → resten som før.
+7. **Hjem:** nederst kommer seksjonen **«TEAMETS OPPDRAG»** med to oppdrag «Tildelt Demo Ansatt 2».
+   Legg merke til at de viser bare tid, oppdrag, ansatt og status, ingen kunde eller adresse, og at de ikke kan åpnes.
+8. Bytt språk under **Meg → Språk** og sjekk at de nye tekstene er oversatt.
+
+9. **Feil innlogging:** skriv en annen e-post eller feil passord. Du får «Feil e-postadresse eller passord.» og kommer ikke inn.
+
+**Kontorwebben** (se «Sprint 2: felles roller» under for hvordan du starter den):
+
+10. Logg inn som **Kontormedarbeider** (demoknappen). Sidemenyen viser «Tilgang: Kontormedarbeider», og det finnes **ingen** «Lederinnsyn».
+11. Logg ut og inn som **Leder**. Sidemenyen viser «Tilgang: Leder», og «Lederinnsyn» med ansattposisjon vises på oversikten.
+
+### Sikkerhet og kjente begrensninger (viktig for rapporten)
+
+- **Rollesjekkene skjer i nettleseren.** De styrer hva appen viser, men hvem som helst kan endre `userId` i `localStorage` via DevTools og få leder-visningen.
+  I en ekte løsning må **serveren** sjekke tilgang på hver forespørsel og bare sende data brukeren har lov til å se.
+  Koden er laget slik at `can()` i `roles.ts` kan flyttes til en backend uten å skrive om skjermene.
+  Kontorwebbens server (`/api/jobs`) sjekker heller ikke hvem som spør. Dette ligger som egen backlog-sak.
+- Vi lagrer bare `userId`, ikke rollen. Det er litt bedre enn å lagre `role: 'leader'`, men det er ikke sikkert.
+- Passordet `demo-passord` står fortsatt i klartekst i koden (og kontorwebbens demopassord i `demoAccounts.ts`).
+  Det fjernes i sikkerhetssak 4 («Fjern passord i klartekst fra koden»).
+- `canSeePosition()` er laget, men ikke koblet til kartet ennå. Kartet eies av andre i teamet.
+
+### Merge med main 2.12 (kart fra Sadiq)
+
+Mens denne grenen ventet, ble ekte kart (OpenStreetMap, Geonorge og GPS) merget til `main`.
+Det ga én konflikt i `src/data/jobs.ts`: Sadiq byttet `pin` (tegnet kart) med `coords` (ekte koordinater),
+på de samme linjene som vi la til `assignedTo`.
+
+**Løsning:** Vi beholdt alt fra Sadiq og la `assignedTo: 'u1'` tilbake på hver jobb.
+Etterpå installerte vi de nye pakkene med `npm.cmd ci` (nøyaktige versjoner fra `package-lock.json`),
+og `npm audit` fant 0 sårbarheter. `npm.cmd run build` gikk uten feil.
+
+**Læring:** Hent `main` ofte når flere jobber i de samme delte filene, så konfliktene blir små.
+
+### Sprint 2: felles roller for begge appene (7.12)
+
+**Mål:** Én tilgangsmatrise for hele løsningen, uten gammel, dobbel rollelogikk.
+
+**Hvor den felles modulen ligger:** `onedev-kontor/shared/roles.ts`, i mappa kontorwebben allerede bruker til kode
+som deles med feltappen (`jobContract.ts`, `jobsApi.ts`). Kontorwebbens Vite slipper ikke til filer utenfor
+`onedev-kontor/` i utviklingsmodus, mens feltappen kan lese fra `onedev-kontor/` fordi den ligger inni feltappens prosjekt.
+
+**Rollenavn:** Kontorwebben brukte `staff` og `leader` fra før. De er beholdt uendret, så Karls kode endres minst mulig.
+Feltappens roller er endret i stedet: `ansatt` heter nå `worker`, og `leder` heter `leader`.
+
+**Endringer i sprint 2:**
+
+| Fil | Endring |
+|---|---|
+| `onedev-kontor/shared/roles.ts` (ny) | Felles roller (`worker`, `staff`, `leader`), matrise, `can()`, `canSeePosition()`, `ROLE_LABELS` |
+| `src/auth/roles.ts` | **Slettet** (erstattet av den felles modulen) |
+| `src/data/users.ts`, `src/state/AppContext.tsx`, `src/screens/Home.tsx` | Importerer fra den felles modulen. Rollene heter `worker`/`leader`. `findLoginUser()` lagt til. |
+| `onedev-kontor/src/features/login/demoAccounts.ts` (Karl) | Den egne `roleLabels` er fjernet. Rollen har typen `Role` fra den felles modulen. `staff`/`leader` er uendret. |
+| `onedev-kontor/src/app/App.tsx` (Karl) | `account.role === 'leader'` er byttet med `can(account.role, 'seAnsattesPosisjon')`. Samme resultat, men regelen kommer fra matrisen. |
+| `onedev-kontor/src/app/Sidebar.tsx`, `.../login/LoginPage.tsx` (Karl) | Rollenavnene hentes fra `ROLE_LABELS` i stedet for `roleLabels`. |
+| `src/screens/Onboarding.tsx` | Merge-konflikt med Faisals «Sikre innloggingen» løst (se under). |
+| `src/i18n/translations.ts` | Ny nøkkel `loginWrong` (feilmelding ved innlogging, før fast norsk tekst i koden) og ny tekst i `demoNote` på alle 6 språk. |
+| `.gitignore` | `.claude/` lagt til (lokale Claude Code-innstillinger med filstier fra egen PC, skal aldri i git). |
+
+**Konflikt med Faisals innlogging:** På `main` godtok innloggingen bare én fast bruker (`ola.nordmann@byggmester.no`).
+Grenen vår hadde to demobrukere og `login(email)` som velger rolle. **Løsning:** Faisals sjekk er beholdt
+(gyldig e-post, riktig passord, ellers feilmelding), men den godtar nå demobrukerne som kan logge inn
+(`ansatt@example.com` og `leder@example.com`). `byggmester.no` er fjernet, fordi det kan være et ekte domene.
+Feilmeldingen er flyttet til oversettelsene. `demoNote` sa «alle e-poster og passord fungerer», som ikke stemte lenger.
+
+**Sjekket:** `npm.cmd run build` uten feil i begge appene. Kontorwebbens egne tester består
+(`test:sync` 3 av 3, `test:contrast` 2 av 2). Ingen gamle rollenavn eller `roleLabels` igjen i koden.
+
+**Slik starter du kontorwebben:** i `onedev-kontor`, kjør `npm.cmd run dev:api` i én terminal og
+`npm.cmd run dev -- --port 5174 --strictPort` i en annen. Åpne http://127.0.0.1:5174
+
+**Til Karl:** Rollene hans heter fortsatt `staff` og `leader`. Bruk `can()` fra `shared/roles.ts`
+for nye tilgangssjekker i stedet for å sammenligne rollenavn direkte.
+
+### Test av koblingen mellom feltappen og kontorwebben (7.12)
+
+**Hvordan de er koblet:** Feltappen sender ingenting til serveren. Den lagrer jobbene i nettleserens
+`localStorage` (nøkkel `onedev-feltapp-v1`). Kontorwebben leser den samme nøkkelen når feltappen vises
+under kontorwebbens adresse (`/felt/`) i samme nettleser. Begge bruker de samme oppdrags-ID-ene
+(`bath`, `kitchen`, `door`, `heat`). Ingen kode måtte endres for koblingen, bare måten appene startes på.
+
+**Funn:** Før testen kjørte kontorwebben en gammel versjon (fra en testmappe) uten koblet modus,
+og feltappen var startet uten `--base /felt/`. Derfor var appene ikke koblet. De ble stoppet og startet på
+nytt på de samme portene (ingen nye porter åpnet). Alle tjenestene lytter bare på `127.0.0.1` (egen PC).
+
+**Oppstart i PowerShell** (Karls README bruker Mac/Linux-syntaks som ikke virker i PowerShell):
+
+```powershell
+# Terminal 1, i onedev-kontor: serveren
+npm.cmd run dev:api
+# Terminal 2, i roten: feltappen under /felt/
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --base /felt/ --strictPort
+# Terminal 3, i onedev-kontor: kontorwebben koblet til feltappen
+$env:FIELD_APP_PORT = "5173"; npm.cmd run dev -- --port 5174 --strictPort
+```
+
+**Resultat (sjekket med lesende forespørsler):**
+
+| Sjekk | Resultat |
+|---|---|
+| Kontorwebben svarer på http://127.0.0.1:5174 | OK |
+| Feltappen vises via kontorwebben på http://127.0.0.1:5174/felt/ | OK |
+| Begge kjører den nye koden med felles roller | OK |
+| Kontorwebben i koblet modus (`__FIELD_APP_DEMO__`) | `true` |
+| API-et svarer via kontorwebben (`/api/jobs`) | 200 |
+
+**Slik tester du synken selv:** Åpne begge adressene i hver sin fane i samme nettleser. I feltappen: åpne
+Befaring kjøkken, trykk **Fullført** (eller **Skriv** og lagre). I kontorwebben: oppdraget blir fullført.
+Trykk **Angre** i feltappen, og endringen går tilbake på kontoret.
+
+**Begrensning:** Synken virker bare i samme nettleser på samme PC. Mellom ulike enheter må feltappen
+sende registreringene til serveren (`/api/jobs`), og serveren må sjekke rollen. Det er egne backlog-saker.
+
+### Live vaktstatus fra feltappen til kontorwebben (7.12)
+
+**Funn under testen:** «Ansatte»-panelet på kontorwebben viste fast demodata. Ola Nordmann sto alltid som «På vakt»,
+selv om vakta ikke var startet i feltappen. Lederinnsyn brukte den samme faste lista, så en leder kunne slå opp
+posisjonen til Ola selv når han ikke var på vakt. Det bryter personvernløftet vårt (posisjon bare i arbeidstid).
+
+**Løsning:** Når appene er koblet, leser kontorwebben vaktstatusen fra feltappen, på samme måte som oppdragene.
+Bare om vakta er startet og om det er pause leses, ikke posisjon.
+
+| I feltappen | «Ansatte» på kontoret | Lederinnsyn |
+|---|---|---|
+| Vakt ikke startet / avsluttet | Ikke på vakt | Ola kan ikke slås opp |
+| Start vakt | På vakt | Ola kan slås opp |
+| Pause | Pause | Ola kan ikke slås opp |
+
+Når appene **ikke** er koblet, viser kontorwebben demoplanen akkurat som før (Karls oppførsel er uendret).
+
+| Fil | Endring |
+|---|---|
+| `onedev-kontor/src/lib/useFieldShift.ts` (ny) | Leser `shiftStart` og `paused` fra feltappens lagring og oppdaterer når feltappen lagrer |
+| `onedev-kontor/src/features/team/demoShifts.ts` (Karl) | Ola er merket som feltappens bruker. Statusen hans følger feltappen. Ny status «Ikke på vakt». |
+| `onedev-kontor/src/features/overview/Dashboard.tsx` (Karl) | «Ansatte»-panelet bruker live vaktstatus |
+| `onedev-kontor/src/app/App.tsx` (Karl) | Lederinnsyn bruker live vaktstatus, så bare ansatte som er på vakt kan slås opp |
+
+**Sjekket:** `npm.cmd run build` uten feil i begge appene. Kontorwebbens tester består (`test:sync` 3 av 3, `test:contrast` 2 av 2).
+
+**Slik tester du:** Start de tre serverne som over, og åpne kontorwebben og feltappen i hver sin fane i samme nettleser.
+
+1. Feltappen uten vakt: «Ansatte» viser Ola som **Ikke på vakt**. Som leder: Lederinnsyn lar deg ikke velge Ola.
+2. Trykk **Start vakt** i feltappen: Ola blir **På vakt**, og kan velges i Lederinnsyn.
+3. Ta **Pause** under Vakt: Ola blir **Pause**, og kan ikke velges i Lederinnsyn.
+4. **Avslutt vakt**: Ola blir **Ikke på vakt** igjen.
+
+### Personvernløftet synlig også på kontorwebben (7.12)
+
+**Hvorfor:** Feltappen lover den ansatte at posisjonen ikke spores i pauser og etter vakt. Det løftet må også
+være tydelig for kontoret, ikke bare i appen, så lederen vet hva som er lov og hvorfor noen ikke kan slås opp.
+
+| Hvor | Hva som vises |
+|---|---|
+| «Ansatte»-panelet | Linje øverst: «Posisjon deles bare mens den ansatte er på vakt. I pauser, etter vakt og på fridager spores ingen.» |
+| «Ansatte»-panelet, hver ansatt (i dag) | «Posisjon deles» når den ansatte er på vakt, ellers «Posisjon spores ikke» |
+| Lederinnsyn | «Bare ansatte som er på vakt kan slås opp. Ansatte i pause eller etter vakt spores ikke.» |
+| Lederinnsyn, når ingen er på vakt | «Ingen ansatte er på vakt nå, så ingen posisjon kan slås opp.» |
+
+| Fil | Endring |
+|---|---|
+| `onedev-kontor/src/features/team/demoShifts.ts` (Karl) | Nytt felt `tracking` («shared» eller «hidden») for i dag |
+| `onedev-kontor/src/features/team/TeamStatus.tsx` (Karl) | Personvernlinje øverst, og «Posisjon deles / spores ikke» per ansatt |
+| `onedev-kontor/src/features/access/ManagerPanel.tsx` (Karl) | Personvernlinje i Lederinnsyn og tydeligere tekst når ingen er på vakt |
+
+Ingen CSS er endret (bruker Karls eksisterende klasser `muted` og `worker-shift`). `npm.cmd run build` uten feil,
+og kontorwebbens tester består (`test:sync` 3 av 3, `test:contrast` 2 av 2).
+
+**Videre arbeid (backlog-sak til Karl):** Under testen så vi at kontormedarbeider (`staff`) og leder (`leader`)
+har samme tilgang overalt i kontorwebben unntatt Lederinnsyn. Saken «Kontorwebben: ulik tilgang for kontormedarbeider
+og leder» (3 poeng) er lagt i backloggen. Forslag: bare leder ser «Ansatte» (vakter og pauser er personopplysninger om
+de ansatte) og Lederinnsyn. Nye tillatelser legges i `shared/roles.ts` og sjekkes med `can()`.
+
+**Slik tester du:** Åpne «Ansatte» på kontorwebben. Uten vakt i feltappen står det «Posisjon spores ikke» under Ola.
+Start vakt i feltappen: det endres til «Posisjon deles». Ta pause: tilbake til «Posisjon spores ikke».
+Som leder ser du løftet øverst i Lederinnsyn.

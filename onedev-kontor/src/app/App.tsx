@@ -13,6 +13,10 @@ import { DateNavigation, type DayDirection } from '../features/overview/DateNavi
 import { demoTeamForDate } from '../features/team/demoShifts';
 import { useJobs } from '../lib/useJobs';
 import { Sidebar, type OfficeView } from './Sidebar';
+// Felles tilgangsregler for feltappen og kontorwebben
+import { can } from '../../shared/roles';
+// Live vaktstatus fra feltappen, så Lederinnsyn bare viser ansatte som faktisk er på vakt
+import { useFieldShift } from '../lib/useFieldShift';
 
 function Office({ account, onLogout, positionLog, securityLog, onPositionAccess }: {
   account: OfficeAccount;
@@ -31,6 +35,7 @@ function Office({ account, onLogout, positionLog, securityLog, onPositionAccess 
   const [drawer, setDrawer] = useState<{ id: string; open: boolean }>();
   const heading = useRef<HTMLHeadingElement>(null);
   const { schedule, lastSyncedAt, error, markHandled } = useJobs();
+  const fieldShift = useFieldShift(__FIELD_APP_DEMO__);
   const handling = useJobHandling(job => markHandled(job, job.attention));
   const today = schedule?.date;
   const days = schedule?.days ?? [];
@@ -107,9 +112,10 @@ function Office({ account, onLogout, positionLog, securityLog, onPositionAccess 
         </p>}
         {!schedule && !error && <p role="status">Henter oppdrag …</p>}
 
-        {account.role === 'leader' && view === 'overview' && today && (
+        {/* Lederinnsyn (posisjon) vises bare for roller som har lov etter tilgangsmatrisen */}
+        {can(account.role, 'seAnsattesPosisjon') && view === 'overview' && today && (
           <ManagerPanel viewer={account.name}
-            workers={demoTeamForDate(today, today).filter(worker => worker.working).map(worker => worker.name)}
+            workers={demoTeamForDate(today, today, fieldShift).filter(worker => worker.working).map(worker => worker.name)}
             positionLog={positionLog} securityLog={securityLog} onPositionAccess={onPositionAccess} />
         )}
 

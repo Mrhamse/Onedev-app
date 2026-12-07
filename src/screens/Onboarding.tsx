@@ -4,6 +4,8 @@ import { useApp } from '../state/AppContext';
 import { LANGS, translations } from '../i18n/translations';
 import { BackLink, Button, Icon, Logo, Page } from '../components/ui';
 import { SMS_CODE, USER } from '../data/jobs';
+// Tilgang per rolle: finner demobrukeren (og dermed rollen) til e-posten ved innlogging
+import { findLoginUser } from '../data/users';
 // Logoen «Dagen i felt», vist stort på «Hei igjen»-skjermen
 import logo from '../assets/logo-svart-bakgrunn.svg';
 // Stiler bare for personvernskjermen (klasser som starter med pv-)
@@ -44,21 +46,23 @@ export function LoginScreen() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    // E-posten må ha gyldig format (fra «Sikre innloggingen»)
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-  setError(t('invalidEmail'));
-  return;
-}
+      setError(t('invalidEmail'));
+      return;
+    }
 
-if (
-  email.trim().toLowerCase() !== 'ola.nordmann@byggmester.no' ||
-  pw !== 'demo-passord'
-) {
-  setError('Feil e-postadresse eller passord.');
-  return;
-}
+    // Bare demobrukere som kan logge inn godtas, og passordet må stemme.
+    // Før godtok sjekken bare én fast bruker; nå godtas både demo-ansatt og demo-leder,
+    // så rollene kan vises. Passordet i klartekst fjernes i sikkerhetssak 4.
+    const user = findLoginUser(email);
+    if (!user || pw !== 'demo-passord') {
+      setError(t('loginWrong'));
+      return;
+    }
 
-login();
-go({ name: 'sms' });
+    login(user.email); // e-posten bestemmer hvilken demobruker og rolle som logges inn
+    go({ name: 'sms' });
   };
 
   return (
@@ -81,7 +85,12 @@ go({ name: 'sms' });
           </div>
         </label>
         {error && <p className="error">{error}</p>}
-        <button type="button" className="link" onClick={() => { setEmail('ola.nordmann@byggmester.no'); setPw('demo-passord'); setError(''); }}>{t('autofill')}</button>
+        {/* Tilgang per rolle: to demobrukere å velge mellom, så vi kan vise forskjellen
+            på ansatt og leder. E-postene er ikke ekte (example.com). */}
+        <div className="row-10 wrap">
+          <button type="button" className="link" onClick={() => { setEmail('ansatt@example.com'); setPw('demo-passord'); setError(''); }}>{t('demoEmployee')}</button>
+          <button type="button" className="link" onClick={() => { setEmail('leder@example.com'); setPw('demo-passord'); setError(''); }}>{t('demoLeader')}</button>
+        </div>
         <div className="info"><Icon name="msg" size={18} />{t('smsInfo')}</div>
         <p className="small muted">{t('demoNote')}</p>
         <Button type="submit" disabled={!valid}>{t('loginBtn')}</Button>
