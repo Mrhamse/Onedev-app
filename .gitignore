@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Lokale innstillinger for Claude Code (godkjente kommandoer, filstier på egen PC).
+# Har ingenting med appen å gjøre og skal aldri i git.
+.claude/

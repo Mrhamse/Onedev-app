@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { demoAccounts, roleLabels, type DemoAccount, type OfficeAccount } from './demoAccounts';
+import { demoAccounts, type DemoAccount, type OfficeAccount } from './demoAccounts';
+// Rollenavnene på demoknappene hentes fra den felles tilgangsmodulen
+import { ROLE_LABELS } from '../../../shared/roles';
 import './login.css';
 // Logoen «Dagen i felt», vist over «OneDev Kontor» på innloggingen
 import logo from '../../assets/logo-svart-bakgrunn.svg';
@@ -71,7 +73,7 @@ export function LoginPage({ onLogin, onFailedLogin }: {
           <div className="demo-account-buttons" role="group" aria-label="Demokontoer">
             {demoAccounts.map(account => (
               <button key={account.role} type="button" className="button" onClick={() => fillDemo(account)}>
-                {roleLabels[account.role]}
+                {ROLE_LABELS[account.role]}
               </button>
             ))}
           </div>
