@@ -87,6 +87,8 @@ export function ManagerPanel({ viewer, workers, positionLog, securityLog, onPosi
       <div className="manager-content">
         <section aria-labelledby="position-title" className="manager-section">
           <h2 id="position-title">Ansattposisjon</h2>
+          {/* Samme løfte som feltappen gir den ansatte: ingen sporing utenfor vakt */}
+          <p className="muted">Bare ansatte som er på vakt kan slås opp. Ansatte i pause eller etter vakt spores ikke.</p>
           {workers.length ? (
             <form className="manager-form" onSubmit={showPosition}>
               <div className="manager-field">
@@ -108,7 +110,7 @@ export function ManagerPanel({ viewer, workers, positionLog, securityLog, onPosi
               <button type="submit" className="button primary"
                 disabled={!selectedEmployee || !reason || positionAvailable}>Vis posisjon</button>
             </form>
-          ) : <p className="muted">Ingen ansatte er tilgjengelige for posisjonsoppslag nå.</p>}
+          ) : <p className="muted">Ingen ansatte er på vakt nå, så ingen posisjon kan slås opp.</p>}
           {reveal && positionAvailable && (
             <figure ref={positionPanel} className="manager-position" aria-labelledby="position-caption">
               <PositionMap />
