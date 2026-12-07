@@ -55,34 +55,162 @@ Tips: «Tilbakestill demo» nederst under **Meg** setter alt tilbake til start.
 
 ---
 
+## Ny logo «Dagen i felt» i begge appene (6.12)
+
+**Gren:** `mlkias/ny-logo` (laget fra `main`, fordi kontorwebben bare ligger der)
+
+**Hva:** Logo og favicon i feltappen og kontorwebben (`onedev-kontor`) er byttet til `logo-svart-bakgrunn.svg`:
+en oransje kartnål med hvit hake på svart bakgrunn.
+
+**Sikkerhet/personvern:** Originalfila hadde et innebygd C2PA-opphavsmerke (omtrent 7 kB metadata).
+Det er fjernet, så fila bare inneholder selve logoen. Mindre fil, og ingen ukjent metadata sendes med appen.
+
+### Hva som er endret
+
+| Fil | Endring |
+|---|---|
+| `public/logo-svart-bakgrunn.svg` (ny) | Favicon i feltappen |
+| `src/assets/logo-svart-bakgrunn.svg` (ny) | Logo inne i feltappen (importeres i koden) |
+| `index.html` | `rel="icon"` peker til den nye logoen |
+| `src/components/ui.tsx` (delt fil) | `Logo` viser den nye logoen i stedet for skjold-ikonet |
+| `src/screens/Onboarding.tsx` (delt fil) | «Hei igjen»-skjermen viser den nye logoen (56 px) |
+| `onedev-kontor/public/logo-svart-bakgrunn.svg` (ny) | Favicon i kontorwebben |
+| `onedev-kontor/src/assets/logo-svart-bakgrunn.svg` (ny) | Logo inne i kontorwebben |
+| `onedev-kontor/index.html` | Ny linje med `rel="icon"` (fantes ikke fra før) |
+| `onedev-kontor/src/app/Sidebar.tsx` | Logoen øverst i sidemenyen |
+| `onedev-kontor/src/features/login/LoginPage.tsx` | Logoen over «OneDev Kontor» på innloggingen |
+
+Alle bildene har `alt="Dagen i felt"`. `npm.cmd run build` går uten feil i begge appene.
+
+### Slik tester du (hvor i appen)
+
+1. **Feltappen:** `npm.cmd run dev` og åpne http://localhost:5173
+   - Fanen i nettleseren viser den nye faviconen.
+   - Språkvalg og innlogging viser logoen øverst.
+   - Logg ut når du har passnøkkel: «Hei igjen»-skjermen viser den store logoen.
+2. **Kontorwebben:** i `onedev-kontor`, kjør `npm.cmd run dev:api` i én terminal og
+   `npm.cmd run dev -- --port 5174 --strictPort` i en annen. Åpne http://127.0.0.1:5174
+   - Fanen viser den nye faviconen.
+   - Innloggingssiden viser logoen over «OneDev Kontor».
+   - Etter innlogging står logoen øverst i sidemenyen.
+
+### Åpne punkter
+
+- Den gamle `public/favicon.svg` og CSS-klassene `.logo-mark` i `src/styles.css` brukes ikke lenger, men er ikke slettet.
+- I feltappen står teksten «Dagen i felt» også ved siden av logoen, så skjermlesere leser det to ganger.
+  `alt=""` akkurat der kan vurderes.
+
+---
+
+## Nytt design på personvernskjermen «Hva kontoret ser» (6.12)
+
+**Gren:** `mlkias/ny-logo` (samme gren som logoen, fordi begge endrer `Onboarding.tsx` og logoen ikke var committet)
+
+**Hvorfor:** Personvern er vinkelen vår. Skjermen skal vise tydelig, og live, om posisjonen deles akkurat nå,
+og hva kontoret ser og aldri ser. Det gamle kortet «Posisjon følger vakta» var bare tekst; nå følger statusen vakta.
+
+### Designet, ovenfra og ned
+
+1. Overskrift «Hva kontoret ser» (26 px, fet, #111111) og undertekst i grått (#5C5C5C, 15 px).
+2. **Svart statuskort** med kartnål og «Posisjon nå». Statusen leses live fra `shiftStart` og `paused` i `useApp()`:
+
+   | Tilstand | Prikk | Status | Tekst under |
+   |---|---|---|---|
+   | Ikke på vakt | grå | Deles ikke | Vakta er ikke startet. Posisjonen slås på når du starter vakta, og av i pauser og når du avslutter. |
+   | På vakt | oransje #E8892B | Deles nå | Kontoret ser hvor du er mens vakta pågår. |
+   | Pause | grå | Pause | Posisjonen er slått av mens du har pause. |
+
+3. Hvitt kort **«Deles med kontoret»**: jobber og status (Alltid), bilder og notater (Når du lagrer),
+   posisjonen din (Kun på vakt, uthevet i mørk oransje #A9580C fordi posisjon er mest følsomt).
+4. Hvitt kort **«Deles aldri»**: posisjon i pauser og etter vakt, og bilder, apper og meldinger (Aldri).
+5. Fotnote om at adressen slås opp hos **Kartverket**. Dette svarer på funn 5 i sikkerhetsgjennomgangen
+   (at posisjonen sendes til Kartverket uten at brukeren får vite det).
+
+Bakgrunnen er lys grå (#F6F6F4). De gamle grønne og røde boksene, hakene, kryssene og kortet
+«Posisjon følger vakta» er fjernet.
+
+### Hva som er endret
+
+| Fil | Endring |
+|---|---|
+| `src/screens/Onboarding.tsx` (bare `PrivacyScreen`) | Skjermen er bygget om etter designet. Status leses live fra vakta. |
+| `src/screens/privacy.css` (ny) | Stiler bare for denne skjermen. Alle klasser starter med `pv-`, så de ikke påvirker andre skjermer. `styles.css` er ikke rørt. |
+| `src/i18n/translations.ts` | Nye tekster på alle 6 språk (norsk, engelsk, polsk, litauisk, latvisk, rumensk). De gamle nøklene `pvSees*`, `pvNever*` og `pvFollow*` er slettet, fordi bare denne skjermen brukte dem. Ingen tankestreker. |
+
+Overskriftene i kortene skrives vanlig i oversettelsene og gjøres til store bokstaver med CSS
+(`text-transform: uppercase`), så hvert språk blir riktig. `npm.cmd run build` går uten feil.
+
+### Slik tester du (hvor i appen)
+
+1. `npm.cmd run dev` og åpne http://localhost:5173
+2. Skjermen vises etter innlogging (etter passnøkkel), eller fra **Meg → Dette ser kontoret**.
+3. **Ikke på vakt:** statuskortet viser grå prikk og «Deles ikke».
+4. Lukk skjermen, start vakt (Hjem eller Vakt), og åpne skjermen igjen fra **Meg**: oransje prikk og «Deles nå».
+5. Ta pause under **Vakt**, og åpne skjermen igjen: grå prikk og «Pause».
+6. Bytt språk under **Meg → Språk** og sjekk at alle tekstene er oversatt.
+
+### Åpne punkter
+
+- Oversettelsene til polsk, litauisk, latvisk og rumensk bør sjekkes av noen som snakker språket.
+- Statusen viser hva appen gjør, men det finnes ingen server som faktisk mottar posisjonen ennå.
+- Raden i **Meg** heter fortsatt «Dette ser kontoret», mens skjermen nå heter «Hva kontoret ser».
+  Den teksten (`officeSees`) hører til Meg-skjermen og er ikke endret.
+
+---
+
+## Kontroll av delte filer før push (logo og personvernskjerm, 6.12)
+
+Før grenen `mlkias/ny-logo` ble pushet, gikk vi gjennom hele diffen for å sjekke at vi ikke har endret
+mer i andres kode enn det oppgaven krevde. Resultat: bare linjer som gjelder logoen eller personvernskjermen er endret.
+
+| Delt fil | Eier/område | Hva vi endret | Kommentert |
+|---|---|---|---|
+| `index.html` | Felles | Bare `rel="icon"`-linjen | Ja (HTML-kommentar) |
+| `src/components/ui.tsx` | Felles (bunnmeny m.m.) | Bare import av logo og `<img>` i `Logo` | Ja |
+| `src/screens/Onboarding.tsx` | Innlogging og språk | Import av logo og CSS, `PrivacyScreen`, og logoen på «Hei igjen» | Ja |
+| `src/i18n/translations.ts` | Språk | Bare `pv`-tekstene (personvernskjermen) | Ja (kommentar i norsk-blokken finnes fra før) |
+| `onedev-kontor/index.html` | Kontorweb (Karl) | Bare ny `rel="icon"`-linje | Ja (HTML-kommentar) |
+| `onedev-kontor/src/app/Sidebar.tsx` | Kontorweb (Karl) | Bare import av logo og `<img>` i `.brand` | Ja |
+| `onedev-kontor/src/features/login/LoginPage.tsx` | Kontorweb (Karl) | Bare import av logo og `<img>` over «OneDev Kontor» | Ja |
+
+Ingen logikk i andres kode er endret: innlogging, språkvalg, bunnmeny, kart og kontorwebbens data er urørt.
+Alle nye og endrede linjer har kommentarer på norsk som forklarer hva og hvorfor.
+
+---
+
 ## Oppgave 2: Tilgang per rolle (5 poeng)
 
 **Brukerhistorie:** Som bedrift vil vi at leder og ansatt ser forskjellige ting, så ingen ser mer enn de trenger.
 Posisjon og kundedata er personopplysninger etter GDPR.
 
-**Gren:** `mlkias/tilgang-per-rolle`
+**Gren:** `mlkias/tilgang-per-rolle` (påbegynt i sprint 1, ferdigstilt i sprint 2)
 
-### Tilgangsmatrise (godkjent)
+**Sprint 2:** Saken ble flyttet til sprint 2 og utvidet. Nå bruker **feltappen og kontorwebben samme rollemodul**,
+og den gamle rollelogikken i begge appene er fjernet. Se «Sprint 2: felles roller for begge appene» lenger ned.
 
-| | Ansatt | Leder |
-|---|---|---|
-| Egne oppdrag og kundedata | ✅ | ✅ |
-| Andres oppdrag (bare tid, oppdrag, ansatt, status) | ❌ | ✅ |
-| Ansattes posisjon | ❌ | ✅ bare på vakt og ikke i pause |
-| Andres talenotater og bilder | ❌ | ❌ (dataminimering) |
+### Tilgangsmatrise (godkjent, felles for begge appene)
+
+| Tillatelse | `worker` (ansatt i felt) | `staff` (kontormedarbeider) | `leader` (leder) |
+|---|---|---|---|
+| Se egne oppdrag | ✅ | ✅ | ✅ |
+| Se alle oppdrag (i feltappen bare tid, oppdrag, ansatt, status) | ❌ | ✅ | ✅ |
+| Se kundedata | ✅ egne | ✅ | ✅ |
+| Bruke kontorwebben | ❌ | ✅ | ✅ |
+| Se ansattes posisjon | ❌ | ❌ | ✅ bare på vakt, ikke i pause |
+| Andres talenotater og bilder | ❌ | ❌ | ❌ (dataminimering) |
 
 **Prinsipp:** minst mulig tilgang (*least privilege*). Alt er forbudt med mindre rollen eksplisitt har lov.
-Ukjent bruker får laveste rolle (ansatt), aldri leder.
+Ukjent bruker får laveste rolle (ansatt i felt), aldri leder.
 
 ### Hva som er endret
 
 | Fil | Endring | Hvorfor |
 |---|---|---|
-| `src/auth/roles.ts` (ny) | Rollene, tilgangsmatrisen, `can(rolle, tillatelse)` og `canSeePosition()`. | All tilgangslogikk på ett sted. Lett å forklare, teste og flytte til en server. Web-huben skal bruke den samme fila. |
-| `src/data/users.ts` (ny) | Demobrukerne (Demo Ansatt, Demo Leder, Demo Ansatt 2) med `@example.com`-e-post, og `TEAM_JOBS` som bare lederen ser. | Bare demodata. example.com er reservert for eksempler. |
+| `onedev-kontor/shared/roles.ts` (ny i sprint 2, erstatter `src/auth/roles.ts`) | Rollene, tilgangsmatrisen, `can(rolle, tillatelse)`, `canSeePosition()` og rollenavnene (`ROLE_LABELS`). | All tilgangslogikk ett sted, brukt av begge appene. Lett å forklare, teste og flytte til en server. |
+| `src/data/users.ts` (ny) | Demobrukerne (Demo Ansatt, Demo Leder, Demo Ansatt 2) med `@example.com`-e-post, `findLoginUser()` for innlogging, og `TEAM_JOBS` som bare lederen ser. | Bare demodata. example.com er reservert for eksempler. |
 | `src/data/jobs.ts` (delt) | Nytt felt `assignedTo` på hvert oppdrag. | Appen må vite hvem oppdraget tilhører. |
 | `src/state/AppContext.tsx` (delt) | Lagrer `userId` og gir `user` og `role`. `login(email)` finner riktig demobruker. | Vi lagrer bare hvem som er logget inn, ikke rollen. Rollen slås opp fra brukerlista. |
-| `src/screens/Onboarding.tsx` (delt) | «Fyll ut automatisk» er byttet ut med to lenker: «Demo: ansatt» og «Demo: leder». | Gjør det mulig å vise forskjellen på rollene i demoen. |
+| `src/screens/Onboarding.tsx` (delt) | «Fyll ut automatisk» er byttet ut med to lenker: «Demo: ansatt» og «Demo: leder». Innloggingen godtar bare demobrukerne som kan logge inn. | Gjør det mulig å vise forskjellen på rollene i demoen. |
 | `src/screens/Home.tsx` | Listene viser bare oppdrag brukeren har lov til å se. Leder får seksjonen «TEAMETS OPPDRAG». Åpner man et oppdrag uten tilgang, vises «Du har ikke tilgang». | Tilgang sjekkes både i lista og der dataene vises. Å bare skjule en lenke er ikke nok. |
 | `src/i18n/translations.ts` (delt) | 5 nye nøkler (`demoEmployee`, `demoLeader`, `teamJobs`, `assignedTo`, `noAccess`) på alle 6 språk. | Språkvalget skal fortsatt virke. |
 
@@ -98,16 +226,23 @@ Ukjent bruker får laveste rolle (ansatt), aldri leder.
    Legg merke til at de viser bare tid, oppdrag, ansatt og status, ingen kunde eller adresse, og at de ikke kan åpnes.
 8. Bytt språk under **Meg → Språk** og sjekk at de nye tekstene er oversatt.
 
-Tips: skriver du en annen e-post enn de to demobrukerne, blir du logget inn som ansatt (laveste tilgang).
+9. **Feil innlogging:** skriv en annen e-post eller feil passord. Du får «Feil e-postadresse eller passord.» og kommer ikke inn.
+
+**Kontorwebben** (se «Sprint 2: felles roller» under for hvordan du starter den):
+
+10. Logg inn som **Kontormedarbeider** (demoknappen). Sidemenyen viser «Tilgang: Kontormedarbeider», og det finnes **ingen** «Lederinnsyn».
+11. Logg ut og inn som **Leder**. Sidemenyen viser «Tilgang: Leder», og «Lederinnsyn» med ansattposisjon vises på oversikten.
 
 ### Sikkerhet og kjente begrensninger (viktig for rapporten)
 
 - **Rollesjekkene skjer i nettleseren.** De styrer hva appen viser, men hvem som helst kan endre `userId` i `localStorage` via DevTools og få leder-visningen.
   I en ekte løsning må **serveren** sjekke tilgang på hver forespørsel og bare sende data brukeren har lov til å se.
   Koden er laget slik at `can()` i `roles.ts` kan flyttes til en backend uten å skrive om skjermene.
-- Vi lagrer bare `userId`, ikke rollen. Det er litt bedre enn å lagre `role: 'leder'`, men det er ikke sikkert.
-- Passordet sjekkes ikke (demo). Det hører til oppgaven «Sikre innloggingen».
-- `canSeePosition()` er laget, men ikke koblet til kartet ennå. Kartet og web-huben eies av andre i teamet.
+  Kontorwebbens server (`/api/jobs`) sjekker heller ikke hvem som spør. Dette ligger som egen backlog-sak.
+- Vi lagrer bare `userId`, ikke rollen. Det er litt bedre enn å lagre `role: 'leader'`, men det er ikke sikkert.
+- Passordet `demo-passord` står fortsatt i klartekst i koden (og kontorwebbens demopassord i `demoAccounts.ts`).
+  Det fjernes i sikkerhetssak 4 («Fjern passord i klartekst fra koden»).
+- `canSeePosition()` er laget, men ikke koblet til kartet ennå. Kartet eies av andre i teamet.
 
 ### Merge med main 2.12 (kart fra Sadiq)
 
@@ -121,7 +256,42 @@ og `npm audit` fant 0 sårbarheter. `npm.cmd run build` gikk uten feil.
 
 **Læring:** Hent `main` ofte når flere jobber i de samme delte filene, så konfliktene blir små.
 
-### Til web-huben (når de er klare)
+### Sprint 2: felles roller for begge appene (7.12)
 
-Web-huben skal bruke `can()` og `canSeePosition()` fra `src/auth/roles.ts`, og `DEMO_USERS` og `TEAM_JOBS` fra `src/data/users.ts`, i stedet for å lage egne regler.
-Da gjelder samme tilgangsmatrise i hele løsningen.
+**Mål:** Én tilgangsmatrise for hele løsningen, uten gammel, dobbel rollelogikk.
+
+**Hvor den felles modulen ligger:** `onedev-kontor/shared/roles.ts`, i mappa kontorwebben allerede bruker til kode
+som deles med feltappen (`jobContract.ts`, `jobsApi.ts`). Kontorwebbens Vite slipper ikke til filer utenfor
+`onedev-kontor/` i utviklingsmodus, mens feltappen kan lese fra `onedev-kontor/` fordi den ligger inni feltappens prosjekt.
+
+**Rollenavn:** Kontorwebben brukte `staff` og `leader` fra før. De er beholdt uendret, så Karls kode endres minst mulig.
+Feltappens roller er endret i stedet: `ansatt` heter nå `worker`, og `leder` heter `leader`.
+
+**Endringer i sprint 2:**
+
+| Fil | Endring |
+|---|---|
+| `onedev-kontor/shared/roles.ts` (ny) | Felles roller (`worker`, `staff`, `leader`), matrise, `can()`, `canSeePosition()`, `ROLE_LABELS` |
+| `src/auth/roles.ts` | **Slettet** (erstattet av den felles modulen) |
+| `src/data/users.ts`, `src/state/AppContext.tsx`, `src/screens/Home.tsx` | Importerer fra den felles modulen. Rollene heter `worker`/`leader`. `findLoginUser()` lagt til. |
+| `onedev-kontor/src/features/login/demoAccounts.ts` (Karl) | Den egne `roleLabels` er fjernet. Rollen har typen `Role` fra den felles modulen. `staff`/`leader` er uendret. |
+| `onedev-kontor/src/app/App.tsx` (Karl) | `account.role === 'leader'` er byttet med `can(account.role, 'seAnsattesPosisjon')`. Samme resultat, men regelen kommer fra matrisen. |
+| `onedev-kontor/src/app/Sidebar.tsx`, `.../login/LoginPage.tsx` (Karl) | Rollenavnene hentes fra `ROLE_LABELS` i stedet for `roleLabels`. |
+| `src/screens/Onboarding.tsx` | Merge-konflikt med Faisals «Sikre innloggingen» løst (se under). |
+| `src/i18n/translations.ts` | Ny nøkkel `loginWrong` (feilmelding ved innlogging, før fast norsk tekst i koden) og ny tekst i `demoNote` på alle 6 språk. |
+| `.gitignore` | `.claude/` lagt til (lokale Claude Code-innstillinger med filstier fra egen PC, skal aldri i git). |
+
+**Konflikt med Faisals innlogging:** På `main` godtok innloggingen bare én fast bruker (`ola.nordmann@byggmester.no`).
+Grenen vår hadde to demobrukere og `login(email)` som velger rolle. **Løsning:** Faisals sjekk er beholdt
+(gyldig e-post, riktig passord, ellers feilmelding), men den godtar nå demobrukerne som kan logge inn
+(`ansatt@example.com` og `leder@example.com`). `byggmester.no` er fjernet, fordi det kan være et ekte domene.
+Feilmeldingen er flyttet til oversettelsene. `demoNote` sa «alle e-poster og passord fungerer», som ikke stemte lenger.
+
+**Sjekket:** `npm.cmd run build` uten feil i begge appene. Kontorwebbens egne tester består
+(`test:sync` 3 av 3, `test:contrast` 2 av 2). Ingen gamle rollenavn eller `roleLabels` igjen i koden.
+
+**Slik starter du kontorwebben:** i `onedev-kontor`, kjør `npm.cmd run dev:api` i én terminal og
+`npm.cmd run dev -- --port 5174 --strictPort` i en annen. Åpne http://127.0.0.1:5174
+
+**Til Karl:** Rollene hans heter fortsatt `staff` og `leader`. Bruk `can()` fra `shared/roles.ts`
+for nye tilgangssjekker i stedet for å sammenligne rollenavn direkte.

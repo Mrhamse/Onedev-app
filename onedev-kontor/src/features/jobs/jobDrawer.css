@@ -1,0 +1,62 @@
+.job-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 520px);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: -16px 0 52px var(--shadow);
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: transform 280ms cubic-bezier(.22, .72, .28, 1), opacity 180ms ease,
+    display 280ms allow-discrete, overlay 280ms allow-discrete;
+}
+.job-drawer[open] { opacity: 1; transform: translateX(0); }
+.job-drawer:not([open]), .job-drawer:not([open])::backdrop { pointer-events: none; }
+.job-drawer::backdrop {
+  background: var(--dialog-scrim);
+  opacity: 0;
+  transition: opacity 280ms ease, display 280ms allow-discrete, overlay 280ms allow-discrete;
+}
+.job-drawer[open]::backdrop { opacity: 1; }
+
+/* Dialogen kommer inn fra kanten. Nettleseren holder den synlig til lukkingen er animert. */
+@starting-style {
+  .job-drawer[open] { opacity: 0; transform: translateX(100%); }
+  .job-drawer[open]::backdrop { opacity: 0; }
+}
+
+.drawer-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  padding: 20px clamp(16px, 5vw, 24px);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.drawer-title { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.drawer-title h2 { margin-top: 4px; font-size: clamp(24px, 4vw, 28px); overflow-wrap: anywhere; }
+.drawer-close { flex-shrink: 0; }
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.drawer-handle[aria-disabled="true"] { cursor: default; }
+.drawer-handle[data-handled] { color: var(--success-ink); background: var(--success-surface); animation: show-content 220ms ease-out; }
+.drawer-header .handling-message { margin-top: 0; }
+.details-grid { display: grid; gap: 14px; padding: clamp(16px, 5vw, 24px); }
+.job-drawer .detail-card { padding: 17px; background: var(--paper); }
+.detail-card dl { display: grid; gap: 12px; margin-top: 15px; }
+.detail-card dt { color: var(--muted); font-size: 13px; font-weight: 650; }
+.detail-card dd { margin-top: 3px; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .job-drawer, .job-drawer::backdrop { transition: none; }
+  .drawer-handle[data-handled] { animation: none; }
+}

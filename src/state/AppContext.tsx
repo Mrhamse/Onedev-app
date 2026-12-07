@@ -5,7 +5,8 @@ import type { Key, Lang } from '../i18n/translations';
 import { JOBS } from '../data/jobs';
 import { userByEmail, userById } from '../data/users';
 import type { DemoUser } from '../data/users';
-import type { Role } from '../auth/roles';
+// Felles roller for feltappen og kontorwebben
+import type { Role } from '../../onedev-kontor/shared/roles';
 
 // ---------- Skjermer (enkel navigasjon uten router) ----------
 export type Screen =
@@ -74,7 +75,7 @@ interface Ctx extends Persisted {
   t: (k: Key, vars?: Record<string, string | number>) => string;
   setLang: (l: Lang) => void;
   user: DemoUser; // innlogget demobruker
-  role: Role;     // rollen til innlogget bruker (brukes med can() fra auth/roles.ts)
+  role: Role;     // rollen til innlogget bruker (brukes med can() fra onedev-kontor/shared/roles.ts)
   login: (email: string) => void;
   finishOnboarding: (withPasskey: boolean) => void;
   logout: () => void;
@@ -139,7 +140,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // Logg inn: finn demobrukeren som hører til e-posten og husk id-en.
     login: (email) => patch({ loggedIn: true, userId: userByEmail(email).id }),
     finishOnboarding: (withPasskey) => patch({ onboarded: true, hasPasskey: withPasskey }),
-    logout: () => { patch({ loggedIn: true }); reset(data.hasPasskey ? { name: 'relogin' } : { name: 'login' }); },
+    logout: () => {
+  patch({ loggedIn: false });
+  reset({ name: 'login' });
+},
     startShift: () => { patch({ shiftStart: Date.now(), paused: false, shiftEndedSummary: null, events: [] }); addEvent('evStart'); },
     togglePause: () => { addEvent(data.paused ? 'evResume' : 'evPause'); patch(d => ({ paused: !d.paused })); },
     endShift: () => {

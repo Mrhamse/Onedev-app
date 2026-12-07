@@ -1,0 +1,36 @@
+/* Grunnfargene følger feltappen. Statusbrikkene har egne mørke tekstfarger. */
+:root {
+  --paper: #f4f6f7;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #5b6573;
+  --line: #e5e8eb;
+  --control-border: #607781;
+
+  --brand: #0b5d6b;
+  --brand-hover: #13707f;
+  --brand-soft: #e5f0f1;
+  --brand-soft-hover: #d5e7e9;
+  --rail: #12343c;
+  --rail-hover: #204b56;
+  --rail-text: #cfe6e8;
+  --rail-muted: #b8dade;
+  --rail-border: #83a9b2;
+  --shadow: #12343c14;
+  --dialog-scrim: #102e3a70;
+
+  --focus: #823b12;
+  --focus-on-rail: #ffe093;
+  --success: #15803d;
+  --success-ink: #175738;
+  --success-surface: #e7f5ec;
+  --warning: #f5a524;
+  --warning-ink: #79400e;
+  --warning-surface: #fef4e2;
+  --danger: #dc2626;
+  --danger-ink: #922f29;
+  --danger-surface: #fdecec;
+
+  --map-surface: #e9efe5;
+  --position: #2563eb;
+}

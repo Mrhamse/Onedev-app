@@ -1,0 +1,57 @@
+.login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 28px 16px;
+  background: radial-gradient(ellipse at top, var(--brand-soft), var(--paper) 65%);
+}
+.login-content {
+  width: min(100%, 430px);
+  display: grid;
+  gap: 26px;
+  padding: clamp(22px, 6vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 16px 42px var(--shadow);
+}
+.login-copy { display: grid; gap: 14px; }
+.login-copy h1 { font-size: 36px; }
+.login-brand { color: var(--brand); font-weight: 750; }
+.login-form { display: grid; gap: 16px; }
+.login-field { display: grid; gap: 6px; }
+.login-field label { font-size: 14px; font-weight: 650; }
+.login-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+}
+.login-field input[aria-invalid="true"] { border-color: var(--danger-ink); }
+.password-field { position: relative; }
+.password-field input { padding-right: 62px; }
+.password-toggle {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--brand);
+  font-weight: 650;
+}
+.password-toggle:hover { background: var(--brand-soft); }
+.login-error { color: var(--danger-ink); font-size: 13px; }
+.login-form .primary { min-height: 44px; text-align: center; }
+.login-demo {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.demo-account-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
