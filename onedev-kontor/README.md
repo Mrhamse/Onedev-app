@@ -9,7 +9,7 @@ Bruk Node.js 22.14 eller nyere. Kjør `npm ci` første gang i `onedev-kontor`. B
 1. I `onedev-kontor` kjører du `npm run dev:api`.
 2. I `onedev-kontor` kjører du `npm run dev -- --port 5174 --strictPort`. [Åpne kontorwebben](http://127.0.0.1:5174)
 
-Velg **Kontormedarbeider** eller **Leder** på kontorwebben. Knappen fyller inn en testbruker. Trykk så **Logg inn**.
+Velg **Kontormedarbeider** eller **Leder** på kontorwebben. Knappen logger inn som testbruker med en gang. Passordet sjekkes ikke i demoen, og ingen passord står i koden. Ekte innlogging krever en server.
 
 ## Prøv med feltappen
 
