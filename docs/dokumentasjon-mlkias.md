@@ -397,3 +397,62 @@ de ansatte) og Lederinnsyn. Nye tillatelser legges i `shared/roles.ts` og sjekke
 **Slik tester du:** Åpne «Ansatte» på kontorwebben. Uten vakt i feltappen står det «Posisjon spores ikke» under Ola.
 Start vakt i feltappen: det endres til «Posisjon deles». Ta pause: tilbake til «Posisjon spores ikke».
 Som leder ser du løftet øverst i Lederinnsyn.
+
+---
+
+## Sak 4: Sikkerhetsfiks, fjern passord i klartekst fra koden (1 poeng, sprint 2)
+
+**Brukerhistorie:** Som team vil vi følge regelen vår om ingen passord i koden, også for demo.
+
+**Gren:** `mlkias/fjern-passord`
+
+**Problem (fra sikkerhetsgjennomgangen):** Demopassordene sto i klartekst i koden: ett i feltappens innlogging
+og to i kontorwebbens demokontoer. Alt i `src/` havner i JavaScript-fila nettleseren laster ned, så hvem som helst kunne
+lese passordene, og de ville blitt offentlige hvis appen publiseres (for eksempel på GitHub Pages).
+
+**Valgt løsning (A): demoknapper uten passord.** Vi vurderte også å sammenligne med en SHA-256-hash (B), men valgte A:
+
+- Uten server finnes det ingen ekte passordsjekk. All kode kjører i nettleseren og kan leses og endres i DevTools.
+- En hash av et enkelt demopassord kan knekkes på sekunder. B ville sett sikrere ut enn det er. A er ærlig.
+- Vi vurderte også en liten database (for eksempel i Python) med brukere og passord. Den ble droppet: det ville krevd
+  sikker passordlagring (hashing med salt, f.eks. bcrypt eller argon2), innloggingsøkter og at begge appene snakker med den.
+  Det er for stort for en prototype. Ekte innlogging hører hjemme på serveren (Karls Node-server), som egen backlog-sak.
+
+### Hva som er endret
+
+| Fil | Endring |
+|---|---|
+| `src/screens/Onboarding.tsx` (innlogging) | Passordsjekken er fjernet. «Demo: ansatt» og «Demo: leder» logger inn direkte. Skjemaet logger inn med en demo-e-post, ukjent e-post gir feilmelding. |
+| `src/i18n/translations.ts` | `demoNote`: «Demo: passordet sjekkes ikke. Ekte innlogging krever en server.» `loginWrong`: «Ukjent bruker. Bruk en av demobrukerne.» På alle 6 språk. |
+| `onedev-kontor/src/features/login/demoAccounts.ts` (Karl) | Feltet `password` og de to passordene er fjernet. |
+| `onedev-kontor/src/features/login/LoginPage.tsx` (Karl) | Demoknappene logger inn direkte. Skjemaet sjekker bare e-post. Tydelig tekst om at passordet ikke sjekkes. Mislykket innlogging logges fortsatt i sikkerhetsloggen. |
+| `onedev-kontor/README.md` (Karl) | Oppdatert: knappen logger inn med en gang, og ingen passord står i koden. |
+
+### Ferdig når (fra Scrumwise)
+
+Et søk etter de gamle passordene i `src/` og `onedev-kontor/src/` gir **ingen treff**. Sjekket med `git grep`: ingen treff,
+heller ikke i kontorwebbens server, tester eller README. `npm.cmd run build` uten feil i begge appene, og kontorwebbens
+tester består (`test:sync` 3 av 3, `test:contrast` 2 av 2).
+
+### Viktig læring: passordene finnes fortsatt i git-historikken
+
+Å slette et passord fra koden fjerner det ikke fra git. Gamle commits inneholder det fortsatt, og alle som kloner repoet
+kan finne det. For våre **demopassord** er det greit, fordi de ikke beskytter noe ekte.
+Hadde det vært et **ekte** passord eller en API-nøkkel, måtte det **byttes** (roteres) med en gang. Å skrive om
+historikken er ikke nok, fordi andre allerede kan ha kopiert det.
+
+### Slik tester du (hvor i appen)
+
+1. **Feltappen:** `npm.cmd run dev` og åpne http://localhost:5173. Gå til innlogging.
+   - Trykk **«Demo: ansatt»**: du logges inn direkte og kommer til SMS-steget.
+   - Skriv `ansatt@example.com` i skjemaet og hvilket som helst passord (eller ingenting): du logges inn.
+   - Skriv en annen e-post: du får «Ukjent bruker. Bruk en av demobrukerne.»
+2. **Kontorwebben:** start den (se oppstart lenger opp) og åpne http://127.0.0.1:5174
+   - Trykk **Kontormedarbeider** eller **Leder**: du logges inn med en gang.
+   - Skriv en ukjent e-post: du får «Ukjent bruker. Bruk en av demokontoene.»
+   - Teksten «Demo: passordet sjekkes ikke» står under demoknappene.
+
+### Kjent begrensning
+
+Prototypen har ingen ekte innlogging. Hvem som helst kan logge inn som demobruker. Det er bevisst, og står tydelig
+i appen. Ekte innlogging og rollesjekk på serveren er egne backlog-saker.

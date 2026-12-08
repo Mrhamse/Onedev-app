@@ -15,24 +15,22 @@ export function LoginPage({ onLogin, onFailedLogin }: {
   const [visible, setVisible] = useState(false);
   const [invalid, setInvalid] = useState(false);
 
+  // Sikkerhetssak 4: bare e-posten sjekkes mot demokontoene. Passordet sjekkes ikke i
+  // prototypen, fordi det ellers måtte stå i klartekst i koden. Ekte innlogging krever en server.
   function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const account = demoAccounts.find(candidate =>
-      candidate.email === email.trim().toLowerCase() && candidate.password === password
-    );
+    const account = demoAccounts.find(candidate => candidate.email === email.trim().toLowerCase());
     if (account) {
       onLogin({ name: account.name, role: account.role });
       return;
     }
     setInvalid(true);
-    onFailedLogin();
+    onFailedLogin(); // mislykket innlogging logges fortsatt i sikkerhetsloggen
   }
 
-  function fillDemo(account: DemoAccount) {
-    setEmail(account.email);
-    setPassword(account.password);
-    setVisible(false);
-    setInvalid(false);
+  // Demoknappene logger inn direkte som valgt demokonto (før fylte de inn passordet)
+  function signInDemo(account: DemoAccount) {
+    onLogin({ name: account.name, role: account.role });
   }
 
   return (
@@ -56,7 +54,7 @@ export function LoginPage({ onLogin, onFailedLogin }: {
             <label htmlFor="login-password">Passord</label>
             <div className="password-field">
               <input id="login-password" name="password" type={visible ? 'text' : 'password'}
-                autoComplete="current-password" value={password} required
+                autoComplete="current-password" value={password}
                 aria-invalid={invalid || undefined} aria-describedby={invalid ? 'login-error' : undefined}
                 onChange={event => { setPassword(event.target.value); setInvalid(false); }} />
               <button type="button" className="password-toggle" onClick={() => setVisible(!visible)}
@@ -65,18 +63,20 @@ export function LoginPage({ onLogin, onFailedLogin }: {
               </button>
             </div>
           </div>
-          {invalid && <p id="login-error" className="login-error" role="alert">Feil e-post eller passord.</p>}
+          {invalid && <p id="login-error" className="login-error" role="alert">Ukjent bruker. Bruk en av demokontoene.</p>}
           <button type="submit" className="button primary">Logg inn</button>
         </form>
         <footer className="login-demo">
-          <small>Fyll inn demokonto</small>
+          <small>Logg inn med demokonto</small>
           <div className="demo-account-buttons" role="group" aria-label="Demokontoer">
             {demoAccounts.map(account => (
-              <button key={account.role} type="button" className="button" onClick={() => fillDemo(account)}>
+              <button key={account.role} type="button" className="button" onClick={() => signInDemo(account)}>
                 {ROLE_LABELS[account.role]}
               </button>
             ))}
           </div>
+          {/* Tydelig for den som tester: passordet sjekkes ikke i demoen */}
+          <small>Demo: passordet sjekkes ikke. Ekte innlogging krever en server.</small>
         </footer>
       </div>
     </main>
