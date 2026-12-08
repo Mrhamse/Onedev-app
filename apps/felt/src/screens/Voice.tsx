@@ -23,6 +23,11 @@ export function parseSpeech(text: string, lang: Lang) {
   return { result: text.trim(), nextStep: '' };
 }
 
+// Sikkerhetssak 8: samme grenser som serveren til kontorwebben (apps/kontor/server/jobValidation.mjs),
+// så en registrering ikke blir avvist når feltappen og kontorwebben kobles sammen.
+const MAX_NOTE = 2000; // feltnotat / resultat
+const MAX_FOLLOW_UP = 200; // oppfølging / neste steg
+
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 const errorText = (e: SpeechError, vt: ReturnType<typeof voiceText>) =>
@@ -99,7 +104,7 @@ export function VoiceScreen({ jobId }: { jobId: string }) {
       </div>
       <div className="transcript">
         <small>{t('whatYouSaid')}</small>
-        <textarea value={text} onChange={e => setText(e.target.value)} placeholder={t('typeHere')} rows={3} />
+        <textarea value={text} onChange={e => setText(e.target.value)} placeholder={t('typeHere')} rows={3} maxLength={MAX_NOTE} />
         <button className="link" onClick={() => setText(t('sample', { job: t(job.title), customer: job.customer }))}>{t('useSample')}</button>
       </div>
       <div className="stack-8">
@@ -122,8 +127,9 @@ export function VoiceScreen({ jobId }: { jobId: string }) {
 export function ReviewScreen({ jobId, result = '', nextStep = '', startedAt }: { jobId: string; result?: string; nextStep?: string; startedAt?: number }) {
   const { t, back, go, reset, markDone, showToast, undoDone, jobs } = useApp();
   const job = JOBS.find(j => j.id === jobId)!;
-  const [res, setRes] = useState(result);
-  const [nxt, setNxt] = useState(nextStep);
+  // Tale kan gi lengre tekst enn feltet tillater, så vi kutter ved grensen også her
+  const [res, setRes] = useState(result.slice(0, MAX_NOTE));
+  const [nxt, setNxt] = useState(nextStep.slice(0, MAX_FOLLOW_UP));
   const [start] = useState(() => startedAt ?? Date.now());
   const [sec, setSec] = useState(0);
   useEffect(() => { const tick = () => setSec(Math.round((Date.now() - start) / 1000)); tick(); const id = window.setInterval(tick, 500); return () => window.clearInterval(id); }, [start]);
@@ -145,8 +151,8 @@ export function ReviewScreen({ jobId, result = '', nextStep = '', startedAt }: {
       <div className="fields">
         <div className="f"><small>{t('fJob')}</small><b>{t(job.title)}</b></div>
         <div className="f"><small>{t('fCustomer')}</small><b>{job.customer} · {job.address.split(',')[0]}</b></div>
-        <label className="f"><small>{t('fResult')}</small><textarea value={res} onChange={e => setRes(e.target.value)} placeholder={t('resultPh')} rows={2} /></label>
-        <label className="f"><small>{t('fNext')}</small><input value={nxt} onChange={e => setNxt(e.target.value)} placeholder={t('nextPh')} /></label>
+        <label className="f"><small>{t('fResult')}</small><textarea value={res} onChange={e => setRes(e.target.value)} placeholder={t('resultPh')} rows={2} maxLength={MAX_NOTE} /></label>
+        <label className="f"><small>{t('fNext')}</small><input value={nxt} onChange={e => setNxt(e.target.value)} placeholder={t('nextPh')} maxLength={MAX_FOLLOW_UP} /></label>
       </div>
       <button className="info as-btn" onClick={() => go({ name: 'camera', jobId })}><Icon name="cam" size={18} />{jobs[jobId]?.photos ? t('photosAttached', { n: jobs[jobId].photos }) : t('addPhoto')}</button>
       <div className="info"><Icon name="check" size={18} color="var(--ok)" stroke={2.4} />{t('statusNote')}</div>
