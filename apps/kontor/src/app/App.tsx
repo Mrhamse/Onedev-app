@@ -38,6 +38,7 @@ function Office({ account, onLogout, positionLog, securityLog, onPositionAccess 
   const fieldShift = useFieldShift(__FIELD_APP_DEMO__);
   const handling = useJobHandling(job => markHandled(job, job.attention));
   const today = schedule?.date;
+  const teamToday = today ? demoTeamForDate(today, today, fieldShift) : [];
   const days = schedule?.days ?? [];
   const date = days.find(day => day.date === selectedDate)?.date ?? today;
   const dayIndex = days.findIndex(day => day.date === date);
@@ -115,7 +116,8 @@ function Office({ account, onLogout, positionLog, securityLog, onPositionAccess 
         {/* Lederinnsyn (posisjon) vises bare for roller som har lov etter tilgangsmatrisen */}
         {can(account.role, 'seAnsattesPosisjon') && view === 'overview' && today && (
           <ManagerPanel viewer={account.name}
-            workers={demoTeamForDate(today, today, fieldShift).filter(worker => worker.working).map(worker => worker.name)}
+            workers={teamToday.filter(worker => worker.tracking === 'shared').map(worker => worker.name)}
+            positionDisabled={teamToday.filter(worker => worker.tracking === 'disabled').map(worker => worker.name)}
             positionLog={positionLog} securityLog={securityLog} onPositionAccess={onPositionAccess} />
         )}
 
@@ -124,7 +126,7 @@ function Office({ account, onLogout, positionLog, securityLog, onPositionAccess 
               <JobMap jobs={jobs} selected={selected} selection={mapSelection}
                 onSelect={selectOnMap} onReset={() => setMapSelection({ id: mapSelection.id, zoomed: false })} onOpen={openJob} />
             </div>
-          : <Dashboard date={date} direction={dayDirection} today={today} attentionJobs={attentionJobs}
+          : <Dashboard date={date} direction={dayDirection} today={today} attentionJobs={attentionJobs} fieldShift={fieldShift}
               jobs={jobs} filter={filter} onFilter={selectFilter} query={query} onSearch={setQuery}
               showRegistration={showRegistration} onToggleRegistration={() => setShowRegistration(!showRegistration)}
               onOpen={openJob} handling={handling} />)}

@@ -34,10 +34,10 @@
 }
 .login-field input[aria-invalid="true"] { border-color: var(--danger-ink); }
 .password-field { position: relative; }
-.password-field input { padding-right: 62px; }
+.password-field input { min-height: 46px; padding-right: 62px; }
 .password-toggle {
   position: absolute;
-  inset: 4px 4px 4px auto;
+  inset: 1px 1px 1px auto;
   padding: 0 9px;
   border: 0;
   border-radius: 5px;
@@ -47,7 +47,7 @@
 }
 .password-toggle:hover { background: var(--brand-soft); }
 .login-error { color: var(--danger-ink); font-size: 13px; }
-.login-form .primary { min-height: 44px; text-align: center; }
+.login-form .primary { text-align: center; }
 .login-demo {
   display: grid;
   gap: 8px;

@@ -26,7 +26,7 @@ function addMarker(map: L.Map, { point, id }: MapMarker, onSelect: (id: string) 
 
   const marker = L.marker(point, {
     keyboard: false,
-    icon: L.divIcon({ html: button, className: 'office-map-marker', iconSize: [40, 40], iconAnchor: [20, 20] }),
+    icon: L.divIcon({ html: button, className: 'office-map-marker', iconSize: [44, 44], iconAnchor: [22, 22] }),
   }).addTo(map);
   button.addEventListener('focus', () => map.panInside(marker.getLatLng(), { padding: [28, 28], animate: false }));
   return { marker, button };
@@ -92,7 +92,8 @@ export function MapCanvas({ markers, selection, selectedId, onSelect }: {
     } else if (zoomToTarget) {
       map.setView(points[0], 17, { animate: false });
     } else if (points.length) {
-      map.fitBounds(points, { padding: [38, 38], maxZoom: 15, animate });
+      // La det være plass til 44-pikslers kartkontroller på høyre side og langs bunnen.
+      map.fitBounds(points, { paddingTopLeft: [38, 38], paddingBottomRight: [82, 70], maxZoom: 15, animate });
     } else {
       map.setView(oslo, 13, { animate: false });
     }

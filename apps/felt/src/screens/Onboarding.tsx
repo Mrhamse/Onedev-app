@@ -165,15 +165,17 @@ export function PasskeyScreen() {
 
 // 07 Hva kontoret ser (personvern)
 export function PrivacyScreen({ fromProfile }: { fromProfile?: boolean }) {
-  const { t, reset, back, shiftStart, paused } = useApp();
+  const { t, reset, back, shiftStart, paused, positionEnabled } = useApp();
 
   // Status for posisjonen følger vakta live:
   // ikke på vakt = deles ikke, på vakt = deles nå, pause = slått av.
-  const status = !shiftStart
-    ? { on: false, state: t('pvStateOff'), text: t('pvTextOff') }
-    : paused
-      ? { on: false, state: t('pvStatePaused'), text: t('pvTextPaused') }
-      : { on: true, state: t('pvStateOn'), text: t('pvTextOn') };
+  const status = !positionEnabled
+    ? { on: false, state: t('pvStateOff'), text: t('settingsPositionOff') }
+    : !shiftStart
+      ? { on: false, state: t('pvStateOff'), text: t('pvTextOff') }
+      : paused
+        ? { on: false, state: t('pvStatePaused'), text: t('pvTextPaused') }
+        : { on: true, state: t('pvStateOn'), text: t('pvTextOn') };
 
   // Det som deles med kontoret: tekst til venstre, når det deles til høyre.
   // Posisjon er uthevet, fordi det er den mest følsomme opplysningen (GDPR).

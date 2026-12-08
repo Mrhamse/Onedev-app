@@ -6,6 +6,7 @@
   "exports": {
     "./roles": "./roles.ts",
     "./jobContract": "./jobContract.ts",
-    "./jobsApi": "./jobsApi.ts"
+    "./jobsApi": "./jobsApi.ts",
+    "./positionPreference": "./positionPreference.ts"
   }
 }

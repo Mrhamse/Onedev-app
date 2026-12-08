@@ -71,8 +71,7 @@ export async function getMyLocation(): Promise<LocationFix> {
   }
 }
 
-// Starter med getCurrentPosition (så tillatelsesdialogen dukker opp),
-// så watchPosition for oppdateringer. Returnerer funksjon som stopper alt.
+// Én GPS-forespørsel per kart. watchPosition ber også om tillatelse og kan stoppes.
 export function watchMyLocation(handlers: {
   onFix: (fix: LocationFix) => void;
   onError?: (kind: LocationErrorKind) => void;
@@ -86,33 +85,18 @@ export function watchMyLocation(handlers: {
     return () => {};
   }
 
-  let watchId: number | null = null;
   let cancelled = false;
   let gotFix = false;
-
-  void getMyLocation()
-    .then(fix => {
-      if (cancelled) return;
-      gotFix = true;
-      handlers.onFix(fix);
-    })
-    .catch((e: Error) => {
-      if (cancelled) return;
-      // gir watch litt tid – den kan lykkes selv om første kall feilet
-      window.setTimeout(() => {
-        if (!cancelled && !gotFix) {
-          handlers.onError?.((e.message as LocationErrorKind) || 'unavailable');
-        }
-      }, 2500);
-    });
-
-  watchId = navigator.geolocation.watchPosition(
+  const watchId = navigator.geolocation.watchPosition(
     pos => {
+      if (cancelled) return;
       gotFix = true;
       handlers.onFix(toFix(pos));
     },
     err => {
-      if (!gotFix) handlers.onError?.(mapError(err));
+      if (cancelled) return;
+      const kind = mapError(err);
+      if (!gotFix || kind === 'denied') handlers.onError?.(kind);
     },
     {
       enableHighAccuracy: false,
@@ -122,8 +106,9 @@ export function watchMyLocation(handlers: {
   );
 
   return () => {
+    if (cancelled) return;
     cancelled = true;
-    if (watchId != null) navigator.geolocation.clearWatch(watchId);
+    navigator.geolocation.clearWatch(watchId);
   };
 }
 

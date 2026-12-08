@@ -14,12 +14,13 @@ function useDoneById() {
 }
 
 export function MapScreen() {
-  const { t, shiftStart, paused, togglePause, startShift, nextJob, go } = useApp();
+  const { t, loggedIn, shiftStart, paused, positionEnabled, togglePause, startShift, nextJob, go } = useApp();
   const doneById = useDoneById();
   const next = nextJob() ?? JOBS[1];
   const idx = JOBS.findIndex(j => j.id === next.id) + 1;
   const onShift = !!shiftStart;
-  const sharing = onShift && !paused;
+  const showPosition = loggedIn && onShift && positionEnabled;
+  const sharing = showPosition && !paused;
 
   // GPS mens posisjon deles. Vi husker siste fix, så grå prikk blir stående i pause.
   const { fix, address, error, locating, retry } = useLiveLocation(sharing);
@@ -27,12 +28,12 @@ export function MapScreen() {
   useEffect(() => {
     if (fix) setLastFix(fix);
   }, [fix]);
-  // nullstill når vakta er helt avsluttet
+  // Behold siste punkt i en vanlig pause, men fjern det hvis posisjon slås av.
   useEffect(() => {
-    if (!onShift) setLastFix(null);
-  }, [onShift]);
+    if (!showPosition) setLastFix(null);
+  }, [showPosition]);
 
-  const meFix = fix ?? lastFix;
+  const meFix = sharing ? fix : showPosition ? lastFix : null;
   const hasLive = !!meFix;
 
   const liveAway = hasLive
@@ -41,7 +42,8 @@ export function MapScreen() {
 
   // undertekst i statuskortet
   let statusSub = t('notSharing');
-  if (onShift && paused) statusSub = t('pausedSub');
+  if (!positionEnabled) statusSub = t('settingsPositionOff');
+  else if (onShift && paused) statusSub = t('pausedSub');
   else if (sharing && locating) statusSub = t('locating');
   else if (sharing && hasLive && address) statusSub = t('nearAddress', { address: address.label });
   else if (sharing && error === 'denied') statusSub = t('locationDenied');
@@ -54,8 +56,8 @@ export function MapScreen() {
         routeTo={sharing ? next.id : undefined}
         doneById={doneById}
         meFix={meFix}
-        // på vakt: alltid vis prikk. blå = deling, grå = pause
-        showMe={onShift}
+        // Grå prikk i pause. Skjul den helt når brukeren slår av posisjon.
+        showMe={showPosition}
         meActive={sharing}
         focusLive={sharing && !!fix}
       />
@@ -63,7 +65,7 @@ export function MapScreen() {
       <div className="float-card top">
         <span className={`dot ${sharing ? 'green' : 'amber'}`} />
         <div className="grow">
-          <b>{!shiftStart ? t('notOnShift') : paused ? t('pausedTitle') : t('sharingFollows')}</b>
+          <b>{!shiftStart ? t('notOnShift') : paused ? t('pausedTitle') : sharing ? t('sharingFollows') : t('shiftTitle')}</b>
           <small>{statusSub}</small>
           {/* liten retry hvis GPS feilet mens man er på vakt */}
           {sharing && error && !locating ? (
@@ -95,10 +97,11 @@ export function MapScreen() {
 }
 
 export function NavigateScreen({ jobId }: { jobId: string }) {
-  const { t, back, go } = useApp();
+  const { t, back, go, loggedIn, shiftStart, paused, positionEnabled } = useApp();
   const doneById = useDoneById();
   const job = JOBS.find(j => j.id === jobId)!;
-  const { fix } = useLiveLocation(true);
+  const tracking = loggedIn && Boolean(shiftStart) && !paused && positionEnabled;
+  const { fix } = useLiveLocation(tracking);
   const meters = fix
     ? distanceMeters(fix.point, job.coords)
     : job.minutesAway * 80;
@@ -114,11 +117,11 @@ export function NavigateScreen({ jobId }: { jobId: string }) {
   return (
     <Page className="map-page">
       <JobMap
-        routeTo={jobId}
+        routeTo={tracking ? jobId : undefined}
         doneById={doneById}
         meFix={fix}
-        showMe
-        meActive
+        showMe={tracking}
+        meActive={tracking}
         focusLive={!!fix}
       />
       <div className="nav-instruction">
