@@ -3,7 +3,8 @@
 // Skriptet er laget for eksaminator. Det gjør dette, i denne rekkefølgen:
 //   1. Sjekker at Node er 22.14 eller nyere.
 //   2. Sjekker at portene 3001, 5173 og 5174 er ledige.
-//   3. Kjører «npm ci» i roten og i onedev-kontor/ hvis node_modules mangler.
+//   3. Kjører «npm ci» én gang i roten hvis node_modules mangler (npm workspaces
+//      installerer pakkene til begge appene).
 //   4. Starter serveren (API), feltappen og kontorwebben.
 //   5. Venter til alle tre svarer, og åpner feltappen og kontorwebben i hver sin fane.
 //   6. Skriver hvor appene ligger og hvilke demokontoer som finnes.
@@ -25,10 +26,11 @@ import { fileURLToPath } from 'node:url';
 // Faste innstillinger
 // ---------------------------------------------------------------------------
 
-// Mappa der start.mjs ligger, altså roten av prosjektet (der feltappen er).
+// Mappa der start.mjs ligger, altså roten av prosjektet.
 const ROOT = dirname(fileURLToPath(import.meta.url));
-// Mappa til kontorwebben og serveren.
-const KONTOR = join(ROOT, 'onedev-kontor');
+// Mappene til appene (npm workspaces): feltappen og kontorwebben med serveren.
+const FELT = join(ROOT, 'apps', 'felt');
+const KONTOR = join(ROOT, 'apps', 'kontor');
 
 const HOST = '127.0.0.1';
 const PORTS = { api: 3001, felt: 5173, kontor: 5174 };
@@ -45,7 +47,7 @@ const IS_WINDOWS = process.platform === 'win32';
 // Steg 1: sjekk Node-versjonen
 // ---------------------------------------------------------------------------
 
-// Kontorwebben krever Node 22.14 eller nyere (se "engines" i onedev-kontor/package.json).
+// Kontorwebben krever Node 22.14 eller nyere (se "engines" i apps/kontor/package.json).
 const [major, minor] = process.versions.node.split('.').map(Number);
 if (major < 22 || (major === 22 && minor < 14)) {
   console.error(`\nDu har Node ${process.versions.node}. Prosjektet trenger Node 22.14 eller nyere.`);
@@ -123,9 +125,9 @@ function npmCi(cwd) {
 }
 
 async function installIfMissing() {
+  // Med npm workspaces installeres pakkene til begge appene med én «npm ci» i roten.
   const folders = [
-    { cwd: ROOT, name: 'roten (feltappen)' },
-    { cwd: KONTOR, name: 'onedev-kontor (kontorwebben og serveren)' },
+    { cwd: ROOT, name: 'roten (feltappen og kontorwebben)' },
   ];
   for (const [i, { cwd, name }] of folders.entries()) {
     const step = `[${i + 1}/${folders.length}]`;
@@ -144,10 +146,10 @@ async function installIfMissing() {
     console.log(`✓ ${step} Ferdig med ${name}.`);
   }
 
-  // Vite må finnes i begge mappene. Mangler den, er node_modules ufullstendig.
-  for (const cwd of [ROOT, KONTOR]) {
-    if (!existsSync(join(cwd, 'node_modules', 'vite', 'bin', 'vite.js'))) {
-      console.error(`\nFant ikke Vite i ${join(cwd, 'node_modules')}. Slett den mappa og kjør «node start.mjs» på nytt.\n`);
+  // Vite må finnes for begge appene. Mangler den, er node_modules ufullstendig.
+  for (const app of [FELT, KONTOR]) {
+    if (!viteIn(app)) {
+      console.error(`\nFant ikke Vite for ${app}. Slett node_modules i roten og kjør «node start.mjs» på nytt.\n`);
       process.exit(1);
     }
   }
@@ -160,22 +162,31 @@ async function installIfMissing() {
 // Vi starter Node direkte (process.execPath) i stedet for «npm run …». Da trengs
 // ikke npm.cmd eller et skall, det virker likt på alle systemer, og vi vet nøyaktig
 // hvilken prosess vi skal stoppe til slutt. Argumentene er de samme som i
-// docs/dokumentasjon-mlkias.md og onedev-kontor/README.md.
-const viteIn = cwd => join(cwd, 'node_modules', 'vite', 'bin', 'vite.js');
+// docs/dokumentasjon-mlkias.md og apps/kontor/README.md.
+//
+// Med npm workspaces kan Vite ligge to steder: i appens egen node_modules (når appene bruker
+// ulike Vite-versjoner) eller i node_modules i roten (felles). Vi bruker appens egen først.
+function viteIn(app) {
+  const candidates = [
+    join(app, 'node_modules', 'vite', 'bin', 'vite.js'),
+    join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'),
+  ];
+  return candidates.find(existsSync);
+}
 
 const SERVICES = [
   {
     // Serveren (API) med oppdragene. Kjøres uten --watch, fordi eksaminator ikke endrer kode.
     tag: 'server',
     cwd: KONTOR,
-    args: ['server/index.mjs'],
+    args: () => ['server/index.mjs'],
     env: { API_HOST: HOST, API_PORT: String(PORTS.api) },
   },
   {
     // Feltappen under /felt/, så kontorwebben kan vise den på sin egen adresse.
     tag: 'felt',
-    cwd: ROOT,
-    args: [viteIn(ROOT), '--host', HOST, '--port', String(PORTS.felt), '--base', '/felt/', '--strictPort'],
+    cwd: FELT,
+    args: () => [viteIn(FELT), '--host', HOST, '--port', String(PORTS.felt), '--base', '/felt/', '--strictPort'],
     env: {},
   },
   {
@@ -183,7 +194,7 @@ const SERVICES = [
     // Miljøvariablene settes her i skriptet, så det virker likt i PowerShell, cmd, Mac og Linux.
     tag: 'kontor',
     cwd: KONTOR,
-    args: [viteIn(KONTOR), '--host', HOST, '--port', String(PORTS.kontor), '--strictPort'],
+    args: () => [viteIn(KONTOR), '--host', HOST, '--port', String(PORTS.kontor), '--strictPort'],
     env: { FIELD_APP_PORT: String(PORTS.felt), API_PROXY_TARGET: `http://${HOST}:${PORTS.api}` },
   },
 ];
@@ -193,7 +204,8 @@ let stopping = false;
 
 function startServices() {
   for (const service of SERVICES) {
-    const child = spawn(process.execPath, service.args, {
+    // args er en funksjon, så Vite slås opp etter at npm ci har installert pakkene.
+    const child = spawn(process.execPath, service.args(), {
       cwd: service.cwd,
       env: { ...process.env, ...service.env },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -301,8 +313,8 @@ function openBrowser(url) {
 // ---------------------------------------------------------------------------
 
 // Demokontoene er hentet fra koden:
-//   onedev-kontor/src/features/login/demoAccounts.ts (kontorwebben)
-//   src/data/users.ts og src/data/jobs.ts (feltappen, SMS-koden)
+//   apps/kontor/src/features/login/demoAccounts.ts (kontorwebben)
+//   apps/felt/src/data/users.ts og apps/felt/src/data/jobs.ts (feltappen, SMS-koden)
 // Alle navn og e-poster er fiktive.
 function printWelcome() {
   console.log(`

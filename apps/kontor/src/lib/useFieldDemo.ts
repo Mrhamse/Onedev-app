@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { JobAttention, JobSchedule, SharedJob } from '../../shared/jobContract';
+import type { JobAttention, JobSchedule, SharedJob } from '@onedev/shared/jobContract';
 
 const fieldKey = 'onedev-feltapp-v1';
 const receiptsKey = 'onedev-kontor-felt-handtert';
