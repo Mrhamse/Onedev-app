@@ -1,4 +1,4 @@
-import type { JobStatus, SharedJob } from '../../../shared/jobContract';
+import type { JobStatus, SharedJob } from '@onedev/shared/jobContract';
 
 const jobTitles: Record<string, string> = {
   jBath: 'Befaring, bad',

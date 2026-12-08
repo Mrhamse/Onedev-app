@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { demoAccounts, type DemoAccount, type OfficeAccount } from './demoAccounts';
 // Rollenavnene på demoknappene hentes fra den felles tilgangsmodulen
-import { ROLE_LABELS } from '../../../shared/roles';
+import { ROLE_LABELS } from '@onedev/shared/roles';
 import './login.css';
 // Logoen «Dagen i felt», vist over «OneDev Kontor» på innloggingen
 import logo from '../../assets/logo-svart-bakgrunn.svg';

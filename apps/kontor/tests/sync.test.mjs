@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { createJobsServer } from '../server/app.mjs';
 import { demoJobs } from '../server/demoJobs.mjs';
-import { createJobsApi } from '../shared/jobsApi.ts';
+import { createJobsApi } from '@onedev/shared/jobsApi';
 
 async function startServer(filePath) {
   const server = createJobsServer({ filePath, allowedOrigins: ['http://localhost:5173'] });

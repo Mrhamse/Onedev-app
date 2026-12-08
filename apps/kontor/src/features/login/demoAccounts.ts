@@ -1,6 +1,6 @@
 // Rollene og rollenavnene (før roleLabels her) ligger nå i den felles
 // tilgangsmodulen shared/roles.ts, som både kontorwebben og feltappen bruker.
-import type { Role } from '../../../shared/roles';
+import type { Role } from '@onedev/shared/roles';
 
 export type OfficeAccount = { name: string; role: Role };
 // Sikkerhetssak 4: passordene er fjernet. Før sto de i klartekst her, og da kunne alle lese
