@@ -24,9 +24,10 @@ const securityLabels: Record<SecurityEvent['kind'], string> = {
   'failed-login': 'Mislykket innlogging',
 };
 
-export function ManagerPanel({ viewer, workers, positionLog, securityLog, onPositionAccess }: {
+export function ManagerPanel({ viewer, workers, positionDisabled, positionLog, securityLog, onPositionAccess }: {
   viewer: string;
   workers: string[];
+  positionDisabled: string[];
   positionLog: PositionAccess[];
   securityLog: SecurityEvent[];
   onPositionAccess: (entry: PositionAccess) => void;
@@ -88,11 +89,12 @@ export function ManagerPanel({ viewer, workers, positionLog, securityLog, onPosi
         <section aria-labelledby="position-title" className="manager-section">
           <h2 id="position-title">Ansattposisjon</h2>
           {/* Samme løfte som feltappen gir den ansatte: ingen sporing utenfor vakt */}
-          <p className="muted">Bare ansatte som er på vakt kan slås opp. Ansatte i pause eller etter vakt spores ikke.</p>
+          <p className="muted">Simulert posisjon vises bare for ansatte som er på vakt og har posisjon slått på.</p>
+          {positionDisabled.length > 0 && <p className="muted" role="status">Posisjon er slått av for {positionDisabled.join(', ')}.</p>}
           {workers.length ? (
             <form className="manager-form" onSubmit={showPosition}>
               <div className="manager-field">
-                <label htmlFor="position-employee">Ansatt på vakt</label>
+                <label htmlFor="position-employee">Ansatt med posisjon på</label>
                 <select id="position-employee" value={selectedEmployee} required
                   disabled={positionAvailable} onChange={event => setEmployee(event.target.value)}>
                   <option value="">Velg ansatt</option>
@@ -110,7 +112,7 @@ export function ManagerPanel({ viewer, workers, positionLog, securityLog, onPosi
               <button type="submit" className="button primary"
                 disabled={!selectedEmployee || !reason || positionAvailable}>Vis posisjon</button>
             </form>
-          ) : <p className="muted">Ingen ansatte er på vakt nå, så ingen posisjon kan slås opp.</p>}
+          ) : <p className="muted">Ingen posisjoner er tilgjengelige nå.</p>}
           {reveal && positionAvailable && (
             <figure ref={positionPanel} className="manager-position" aria-labelledby="position-caption">
               <PositionMap />

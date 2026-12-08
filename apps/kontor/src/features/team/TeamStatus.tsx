@@ -1,6 +1,12 @@
 import { Badge } from '../../components/Badge';
 import { formatShiftLength, type demoTeamForDate } from './demoShifts';
 
+const positionLabels = {
+  shared: 'Posisjon deles',
+  hidden: 'Posisjon spores ikke',
+  disabled: 'Posisjon er slått av',
+};
+
 export function TeamStatus({ team }: { team: ReturnType<typeof demoTeamForDate> }) {
   return (
     <details className="panel disclosure team-panel">
@@ -10,7 +16,7 @@ export function TeamStatus({ team }: { team: ReturnType<typeof demoTeamForDate> 
       </summary>
       {/* Personvernløftet fra feltappen, synlig også for kontoret */}
       {team.some(worker => worker.tracking) && (
-        <p className="muted">Posisjon deles bare mens den ansatte er på vakt. I pauser, etter vakt og på fridager spores ingen.</p>
+        <p className="muted">Simulert posisjon er tilgjengelig på vakt når den ansatte har posisjon slått på.</p>
       )}
       {!team.length && <p className="empty">Ingen vaktplan for denne dagen.</p>}
       <ul className="team-list">
@@ -28,7 +34,7 @@ export function TeamStatus({ team }: { team: ReturnType<typeof demoTeamForDate> 
               {/* I dag: vis tydelig om posisjonen deles eller ikke spores */}
               {worker.tracking && (
                 <small className="worker-shift">
-                  {worker.tracking === 'shared' ? 'Posisjon deles' : 'Posisjon spores ikke'}
+                  {positionLabels[worker.tracking]}
                 </small>
               )}
             </div>

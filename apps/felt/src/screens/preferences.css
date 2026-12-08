@@ -1,0 +1,243 @@
+/* Stor tekst bruker de samme rem-størrelsene med en større grunnstørrelse. */
+:root[data-text-size='large'] {
+  font-size: 115%;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151d27;
+  --sf: #1d2834;
+  --bd: #3b4b5a;
+  --ink: #f1f5f9;
+  --sub: #b1c0cc;
+  --pr: #7dd3dd;
+  --pr-fill: #0b5d6b;
+  --pl: #263e49;
+  --al: #42341c;
+  --amber-text: #ffd58a;
+  --ok: #83e2a9;
+  --okl: #20392e;
+  --er: #ffaba8;
+  --erl: #472a2b;
+  --outside: #0f151d;
+  --surface-inverse: #07161b;
+  --shadow: 0 4px 16px rgb(0 0 0 / 35%);
+}
+
+:root[data-theme='dark'] .job-map .leaflet-tile-pane {
+  filter: brightness(.72);
+}
+
+:root[data-theme='dark'] .job-map .leaflet-control-attribution {
+  background: var(--bg);
+  color: var(--sub);
+}
+
+:root[data-theme='dark'] .job-map .leaflet-control-attribution a {
+  color: var(--pr);
+}
+
+:root[data-theme='dark'] .page.pv-page,
+:root[data-theme='dark'] .pv-page .page-bottom {
+  background: var(--sf);
+}
+
+:root[data-theme='dark'] .pv-card {
+  background: var(--bg);
+}
+
+:root[data-theme='dark'] :is(.pv-title, .pv-row) {
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] :is(.pv-card-head, .pv-sub, .pv-row-value, .pv-note) {
+  color: var(--sub);
+}
+
+:root[data-theme='dark'] .pv-row-value.strong {
+  color: var(--amber-text);
+}
+
+:root[data-theme='dark'] .pv-row + .pv-row {
+  border-color: var(--bd);
+}
+
+:root[data-theme='dark'] .btn-primary:disabled {
+  background: var(--sf);
+  color: var(--sub);
+}
+
+:root[data-theme='dark'] .mic-rings {
+  background: var(--sf);
+}
+
+:root[data-theme='dark'] .mic-core {
+  box-shadow: 0 0 0 18px var(--pl);
+}
+
+:root[data-theme='dark'] .job-map.dim::after {
+  background: rgb(15 21 29 / 35%);
+}
+
+.set-row {
+  min-height: 52px;
+  overflow-wrap: anywhere;
+}
+
+.set-row > svg {
+  flex: none;
+}
+
+a.set-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+.set-control:has(input), .set-install summary {
+  cursor: pointer;
+}
+
+.set-select-row {
+  column-gap: 10px;
+}
+
+.setting-select {
+  position: relative;
+  flex: none;
+  width: min(10.75rem, 50%);
+}
+
+.setting-select select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 32px 8px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setting-select > svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  color: var(--pr);
+  pointer-events: none;
+}
+
+/* La etiketten og valget få hver sin linje med stor tekst på smale mobiler. */
+@media (max-width: 420px) {
+  :root[data-text-size='large'] .set-select-row {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    row-gap: 8px;
+  }
+
+  :root[data-text-size='large'] .setting-select {
+    grid-column: 2;
+    width: 100%;
+  }
+}
+
+.set-control:has(input:focus-visible),
+.set-row:focus-visible,
+.setting-select select:focus-visible {
+  outline: 2px solid var(--pr);
+  outline-offset: -3px;
+}
+
+.setting-switch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  min-height: 44px;
+}
+
+.setting-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch-track {
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--sub);
+  pointer-events: none;
+}
+
+.switch-track::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.setting-switch input:checked + .switch-track {
+  background: var(--pr-fill);
+}
+
+.setting-switch input:checked + .switch-track::before {
+  transform: translateX(18px);
+}
+
+.set-install summary::-webkit-details-marker {
+  display: none;
+}
+
+.set-install[open] summary > svg:last-child {
+  transform: rotate(90deg);
+}
+
+.install-help {
+  display: grid;
+  gap: 12px;
+  padding: 0 14px 14px;
+  font-size: .875rem;
+  color: var(--sub);
+}
+
+.install-help strong {
+  color: var(--ink);
+}
+
+.job-alert-region {
+  flex: none;
+}
+
+.job-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: max(8px, var(--safe-top)) max(12px, var(--safe-right)) 0 max(12px, var(--safe-left));
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  background: var(--pl);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+
+.job-alert button {
+  flex: 0 0 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}

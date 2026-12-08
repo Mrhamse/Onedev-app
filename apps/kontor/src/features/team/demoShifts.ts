@@ -1,6 +1,7 @@
 import type { FieldShift } from '../../lib/useFieldShift';
 
 type Shift = { start: string; end: string };
+type Tracking = 'shared' | 'hidden' | 'disabled';
 
 const statuses = {
   working: { label: 'På vakt', tone: 'success' },
@@ -54,18 +55,19 @@ export function demoTeamForDate(date: string, today: string, fieldShift?: FieldS
   return demoWorkers.map(({ name, initials, todayStatus, fieldApp, shifts }) => {
     const shift = shifts[offset];
     // I dag følger feltappens bruker det som faktisk skjer i feltappen
-    const live = fieldApp && offset === 0 && fieldShift ? fieldShift : undefined;
+    const live = fieldApp && offset === 0 ? fieldShift?.shift : undefined;
     const current = live ? (live === 'off' ? undefined : live) : todayStatus;
     const status = shift && offset === 0
       ? (live === 'off' ? statuses.notStarted : current ? statuses[current] : undefined)
       : undefined;
+    const working = Boolean(shift && offset === 0 && current === 'working');
+    const disabled = fieldApp && fieldShift?.positionEnabled === false;
+    const tracking: Tracking | undefined = offset === 0
+      ? (disabled ? 'disabled' : working ? 'shared' : 'hidden')
+      : undefined;
     return {
       name, initials, shift, status: shift ? status : statuses.off,
-      // Brukes av Lederinnsyn: bare ansatte som faktisk er på vakt kan slås opp (personvern)
-      working: Boolean(shift && offset === 0 && current === 'working'),
-      // Vises i «Ansatte» for i dag: om posisjonen deles nå, eller ikke spores (pause, ikke på vakt, fri).
-      // Samme løfte som feltappen gir den ansatte. Andre dager vises ingenting.
-      tracking: offset === 0 ? (shift && current === 'working' ? 'shared' : 'hidden') as 'shared' | 'hidden' : undefined,
+      tracking,
     };
   });
 }

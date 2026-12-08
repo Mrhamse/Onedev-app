@@ -9,7 +9,7 @@ Prosjektet har tre deler som kjører sammen på din egen PC:
 | Kontorwebben | Nettside for kontoret og leder: dagens oppdrag, hva som haster, kart og lederinnsyn | `apps/kontor/` |
 | Serveren (API) | Liten Node-server med demooppdragene som kontorwebben henter | `apps/kontor/server/` |
 
-Bygget med **React + TypeScript + Vite**. All data er demodata. Ingen ekte personer, posisjoner, SMS eller innlogging sendes noe sted.
+Bygget med **React + TypeScript + Vite**. Oppdrag og innlogging bruker demodata. Feltappen kan bruke GPS på vakt hvis posisjon er slått på og brukeren gir nettleseren tilgang. Kontoret bruker et simulert punkt og får bare vite om posisjon er slått av.
 
 ## Krav
 
@@ -45,6 +45,8 @@ Du trenger ikke åpne noe for hånd. Fanene er:
 - Feltappen: <http://127.0.0.1:5174/felt/>
 
 Feltappen vises gjennom kontorwebbens adresse. Da kan kontoret lese det som lagres i feltappen. Prøv for eksempel å trykke **Fullført** på et oppdrag i feltappen og se det på kontoret. Lukker du en fane, åpner du adressen igjen i **samme nettleser**.
+
+Under **Meg** kan du endre tekststørrelse, tema og varsler. Varslene vises i den åpne feltappen når oppdrag endres i API-et. Vil du sjekke posisjon, åpner du feltappen og kontorwebben som leder i hver sin fane. Når du slår av **Posisjon følger vakta**, skal kontoret vise «Posisjon er slått av» under **Ansatte**.
 
 **Stopp alt med Ctrl+C** i terminalen. Skriptet stopper alle tre delene og sjekker at portene er ledige igjen. Krasjer én av delene, stopper skriptet de andre også.
 
@@ -109,6 +111,8 @@ npm run dev      # bare feltappen, på http://localhost:5173
 npm run build    # bygger begge appene til apps/felt/dist og apps/kontor/dist (sjekker også TypeScript-feil)
 npm test         # tester begge appene
 ```
+
+For å teste layouten på en ekte telefon, kjør `npm run dev -w apps/felt -- --host` og åpne Vites **Network**-adresse på telefonen. Telefonen og datamaskinen må være på samme Wi-Fi. Prøv både stående og liggende, og sjekk at du kan rulle til siste rad i **Meg**.
 
 ### Slik jobber vi sammen
 

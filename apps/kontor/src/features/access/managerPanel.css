@@ -25,7 +25,7 @@
 
 .manager-field select {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px;
   border: 1px solid var(--control-border);
   border-radius: 8px;

@@ -3,7 +3,10 @@ import { LanguageScreen, LoginScreen, PasskeyScreen, PrivacyScreen, ReloginScree
 import { HomeScreen, JobScreen } from './screens/Home';
 import { ArrivedScreen, CallScreen, MapScreen, NavigateScreen } from './screens/MapScreens';
 import { CameraScreen, CommandScreen, ReviewScreen, VoiceScreen } from './screens/Voice';
-import { ProfileScreen, ShiftEndedScreen, ShiftScreen } from './screens/ShiftProfile';
+import { ShiftEndedScreen, ShiftScreen } from './screens/ShiftProfile';
+import { ProfileScreen } from './screens/ProfileScreen';
+import { FieldJobAlerts } from './components/JobAlerts';
+import { PreferencesProvider } from './state/Preferences';
 
 function Router() {
   const { screen: s } = useApp();
@@ -35,9 +38,12 @@ function Router() {
 export default function App() {
   return (
     <AppProvider>
-      <div className="device">
-        <Router />
-      </div>
+      <PreferencesProvider>
+        <div className="device">
+          <FieldJobAlerts />
+          <Router />
+        </div>
+      </PreferencesProvider>
     </AppProvider>
   );
 }
