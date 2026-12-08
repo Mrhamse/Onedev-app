@@ -23,6 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
+# Miljøvariabler og hemmeligheter skal aldri i git
+.env
+.env.*
+!.env.example
+
 # Lokale innstillinger for Claude Code (godkjente kommandoer, filstier på egen PC).
 # Har ingenting med appen å gjøre og skal aldri i git.
 .claude/
