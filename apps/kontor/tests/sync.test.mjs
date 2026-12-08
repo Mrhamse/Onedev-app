@@ -30,7 +30,7 @@ test('oppdatering fra felt dukker opp på kontoret og overlever omstart', async 
     const onOffice = (await office.list()).jobs.find(job => job.id === 'kitchen');
 
     assert.deepEqual(onOffice, saved);
-    assert.equal(onOffice.customer, 'Kari Hansen');
+    assert.equal(onOffice.customer, 'Kunde B');
     assert.equal(onOffice.note, 'nKitchen');
     assert.equal(onOffice.followUp.action, 'Send pristilbud');
     assert.equal(onOffice.status, 'completed');

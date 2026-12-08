@@ -21,6 +21,7 @@ type DemoWorker = {
 };
 
 // Demoen viser vakter for dagen før, demodagen og dagen etter.
+// Sikkerhetssak 6: kollegaene heter «Montør A/B», så ingen forveksles med ekte personer.
 const demoWorkers: DemoWorker[] = [
   {
     name: 'Ola Nordmann', initials: 'ON', todayStatus: 'working', fieldApp: true,
@@ -31,14 +32,14 @@ const demoWorkers: DemoWorker[] = [
     },
   },
   {
-    name: 'Jonas Berg', initials: 'JB', todayStatus: 'break',
+    name: 'Montør A', initials: 'A', todayStatus: 'break',
     shifts: {
       0: { start: '08:00', end: '15:30' },
       1: { start: '09:00', end: '16:00' },
     },
   },
   {
-    name: 'Sofie Lund', initials: 'SL',
+    name: 'Montør B', initials: 'B',
     shifts: {
       [-1]: { start: '09:00', end: '15:00' },
       1: { start: '09:00', end: '13:00' },
