@@ -57,11 +57,11 @@ export async function lookupAddress(query: string): Promise<GeoAddress | null> {
 }
 
 // Finn adresser nær et punkt (brukes bl.a. fra GPS)
-export async function searchNear(point: LatLng, radiusMeters = 200, limit = 10): Promise<GeoAddress[]> {
+export async function searchNear(point: LatLng, radiusMeters = 200, limit = 10, signal?: AbortSignal): Promise<GeoAddress[]> {
   const url =
     `${BASE}/punktsok?lat=${point.lat}&lon=${point.lon}` +
     `&radius=${radiusMeters}&treffPerSide=${limit}`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Geonorge ${res.status}`);
   const data = (await res.json()) as GeonorgeSokResponse;
   return (data.adresser ?? []).map(mapAdresse).filter((a): a is GeoAddress => a != null);
@@ -89,7 +89,8 @@ export async function lookupMany(
 export async function nearestAddress(
   point: LatLng,
   radiusMeters = 150,
+  signal?: AbortSignal,
 ): Promise<GeoAddress | null> {
-  const hits = await searchNear(point, radiusMeters, 1);
+  const hits = await searchNear(point, radiusMeters, 1, signal);
   return hits[0] ?? null;
 }
