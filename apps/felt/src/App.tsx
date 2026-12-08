@@ -5,6 +5,7 @@ import { ArrivedScreen, CallScreen, MapScreen, NavigateScreen } from './screens/
 import { CameraScreen, CommandScreen, ReviewScreen, VoiceScreen } from './screens/Voice';
 import { ShiftEndedScreen, ShiftScreen } from './screens/ShiftProfile';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { MyDataScreen } from './screens/MyDataScreen';
 import { FieldJobAlerts } from './components/JobAlerts';
 import { PreferencesProvider } from './state/Preferences';
 
@@ -32,6 +33,7 @@ function Router() {
     case 'shift': return <ShiftScreen key={key} />;
     case 'shiftEnded': return <ShiftEndedScreen key={key} />;
     case 'profile': return <ProfileScreen key={key} />;
+    case 'myData': return <MyDataScreen key={key} />;
   }
 }
 
