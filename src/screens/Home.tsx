@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { JOBS, SHIFT, USER } from '../data/jobs';
 import type { Job } from '../data/jobs';
-import { TEAM_JOBS, userById } from '../data/users';
 // Felles tilgangsregler for feltappen og kontorwebben
 import { can } from '../../onedev-kontor/shared/roles';
 import { BackLink, Button, Chip, Icon, Page } from '../components/ui';
@@ -41,7 +40,8 @@ export function HomeScreen() {
   const hour = new Date().getHours();
 
   // Tilgang per rolle: vis bare oppdrag brukeren har lov til å se.
-  // Egne oppdrag, eller alle hvis rollen har «seAlleOppdrag» (leder).
+  // Feltappen er bare for arbeidere (rollen worker), så dette blir egne oppdrag.
+  // Ledere og kontor bruker kontorwebben.
   const visible = JOBS.filter(j => j.assignedTo === user.id || can(role, 'seAlleOppdrag'));
 
   // Åpne oppdrag: de som ikke er ferdige. Når vakta er startet, ligger neste
@@ -92,25 +92,6 @@ export function HomeScreen() {
           <div className="section-head"><span>{t('doneJobs', { n: doneList.length })}</span></div>
           <div className="stack-8">
             {doneList.map(j => <JobRow key={j.id} job={j} />)}
-          </div>
-        </>
-      )}
-
-      {/* Liste 3: teamets oppdrag. Bare for roller med «seAlleOppdrag» (leder).
-          Viser med vilje bare tid, oppdrag, ansatt og status: ingen kunde,
-          adresse, notater eller bilder (dataminimering etter GDPR).
-          Radene kan ikke åpnes, så lederen kommer ikke videre inn i detaljene. */}
-      {can(role, 'seAlleOppdrag') && (
-        <>
-          <div className="section-head"><span>{t('teamJobs')}</span></div>
-          <div className="stack-8">
-            {TEAM_JOBS.map(tj => (
-              <div key={tj.id} className={`job-row${tj.done ? ' done' : ''}`}>
-                <span className="job-time">{tj.start}</span>
-                <span className="job-text"><b>{t(tj.title)}</b><small>{t('assignedTo', { name: userById(tj.assignedTo).name })}</small></span>
-                {tj.done && <span className="done-badge"><Icon name="check" size={16} stroke={2.6} /></span>}
-              </div>
-            ))}
           </div>
         </>
       )}
