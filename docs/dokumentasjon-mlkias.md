@@ -486,3 +486,65 @@ Tabellene under Oppgave 2 viser hvordan det var i sprint 1. Teststegene der er o
 **Slik tester du:** I feltappen finnes bare **«Demo: ansatt»** under passordfeltet. Logg inn: Hjem viser egne oppdrag,
 og det finnes ingen seksjon for teamets oppdrag. `leder@example.com` i skjemaet gir «Ukjent bruker».
 I kontorwebben virker **Leder** og **Kontormedarbeider** som før.
+
+## Startskript for eksaminator: `node start.mjs` (8.12)
+
+**Hvorfor:** Eksaminator får prosjektet som zip og skal kunne starte alt med én kommando. Før måtte man åpne tre
+terminaler, kjøre `npm ci` to steder og sette `FIELD_APP_PORT` med ulik syntaks i PowerShell og på Mac/Linux.
+
+**Hva skriptet gjør (`start.mjs` i roten):**
+
+1. Sjekker at Node er 22.14 eller nyere. Er den eldre, stopper skriptet med en melding om hva som må installeres.
+2. Sjekker at portene 3001, 5173 og 5174 er ledige. Skriptet prøver bare å *koble til* portene og åpner ingen port selv.
+3. Kjører `npm ci` i roten og i `onedev-kontor/` hvis `node_modules` mangler.
+4. Starter serveren, feltappen (`--base /felt/`, port 5173) og kontorwebben (port 5174, `FIELD_APP_PORT=5173`).
+   Alt lytter bare på `127.0.0.1`.
+5. Venter i opptil 120 sekunder på at alle tre svarer og sjekker at kontorwebben er koblet til feltappen.
+   Så åpnes feltappen (http://127.0.0.1:5174/felt/) og kontorwebben (http://127.0.0.1:5174) av seg selv
+   i hver sin fane i standard nettleser. Feltappen åpnes først og kontorwebben 1,5 sekunder senere, så
+   eksaminator ser kontoret først. Pausen sørger for at fanene kommer i riktig rekkefølge.
+6. Skriver adressene, demokontoene (sjekket mot koden) og at Ctrl+C stopper alt.
+7. Ved Ctrl+C, eller hvis én del krasjer, stoppes alle tre med hele prosesstreet. På Windows brukes `taskkill /T /F`,
+   på Mac og Linux stoppes prosessgruppen. Til slutt sjekker skriptet at portene er ledige igjen.
+
+**Valg underveis:**
+
+- Bare moduler som følger med Node. Ingen nye npm-pakker.
+- **npm på Windows:** npm heter `npm.cmd` der, og nyere Node nekter å starte `.cmd` uten skall (feilen `EINVAL`).
+  Testet: `spawn('npm.cmd')` gir `EINVAL`, mens `spawn('npm ci', { shell: true })` virker. Teksten er fast og
+  inneholder ingen input fra brukeren, så skallet gir ingen risiko for kommandoinjeksjon.
+- Vite og serveren startes direkte med Node (`node_modules/vite/bin/vite.js` og `server/index.mjs`), med de
+  samme argumentene som før. Da trengs ikke `npm.cmd`, og skriptet vet nøyaktig hvilke prosesser det skal stoppe.
+  Serveren kjøres uten `--watch`, fordi eksaminator ikke endrer kode.
+- Miljøvariablene (`FIELD_APP_PORT`, `API_HOST`, `API_PORT`, `API_PROXY_TARGET`) settes i skriptet, så det virker
+  likt på Windows, Mac og Linux.
+
+| Fil | Endring |
+|---|---|
+| `start.mjs` | Ny. Startskriptet, kommentert på norsk. |
+| `package.json` | Lagt til `"engines": { "node": ">=22.14.0" }` og scriptet `"start": "node start.mjs"`. |
+| `README.md` | Skrevet om: hva prosjektet er, krav, oppstart, opptatt port, demokontoer og hva zip-filen ikke inneholder. Teamets seksjoner er beholdt. |
+
+Ingen kode i appene eller serveren er endret.
+
+**Testet (Windows, Node 26.13.1):**
+
+| Sjekk | Resultat |
+|---|---|
+| `npm.cmd` uten skall | `EINVAL`, som forventet |
+| `npm ci` gjennom skall | Virker |
+| `node start.mjs`: portsjekk, pakker, oppstart | Alle tre svarte etter ca. 3 sekunder |
+| Lytter bare på 127.0.0.1 | Ja: 3001, 5173 og 5174 |
+| `/api/jobs` gjennom kontorwebben | 200 |
+| `/felt/` gjennom kontorwebben | Viser feltappen («OneDev – Dagen i felt») |
+| Kontorwebben koblet til feltappen (`__FIELD_APP_DEMO__`) | `true` |
+| Krasj: serveren stoppet med `taskkill /F` | Skriptet stoppet feltappen og kontorwebben selv og avsluttet med kode 1 |
+| Etter stopp | Ingen node- eller esbuild-prosesser fra prosjektet igjen, og alle tre portene er ledige |
+
+**Slik tester du selv:**
+
+1. Kjør `node start.mjs` i roten. Feltappen og kontorwebben åpnes i hver sin fane, med kontoret øverst.
+2. Gå til fanen med feltappen. Logg inn med **Demo: ansatt**, åpne et oppdrag og trykk **Fullført**.
+   Logg inn på kontorwebben med en demoknapp: oppdraget vises som fullført.
+3. Trykk Ctrl+C i terminalen. Meldingen «Alt er stoppet. Portene 3001, 5173 og 5174 er ledige igjen.» skal vises.
+4. Opptatt port: start `node start.mjs` i to terminaler. Den andre skal si hvilke porter som er opptatt, og stoppe.
