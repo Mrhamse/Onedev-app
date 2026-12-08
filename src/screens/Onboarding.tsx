@@ -89,12 +89,11 @@ export function LoginScreen() {
           </div>
         </label>
         {error && <p className="error">{error}</p>}
-        {/* Tilgang per rolle: to demobrukere å velge mellom, så vi kan vise forskjellen
-            på ansatt og leder. E-postene er ikke ekte (example.com).
-            Knappene logger inn direkte, uten passord (sikkerhetssak 4). */}
+        {/* Demobruker: feltappen er bare for arbeidere, så det finnes bare én demobruker her.
+            Ledere og kontor logger inn på kontorwebben. E-posten er ikke ekte (example.com).
+            Knappen logger inn direkte, uten passord (sikkerhetssak 4). */}
         <div className="row-10 wrap">
           <button type="button" className="link" onClick={() => signInAs('ansatt@example.com')}>{t('demoEmployee')}</button>
-          <button type="button" className="link" onClick={() => signInAs('leder@example.com')}>{t('demoLeader')}</button>
         </div>
         <div className="info"><Icon name="msg" size={18} />{t('smsInfo')}</div>
         <p className="small muted">{t('demoNote')}</p>

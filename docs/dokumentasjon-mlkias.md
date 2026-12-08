@@ -218,15 +218,13 @@ Ukjent bruker får laveste rolle (ansatt i felt), aldri leder.
 
 1. Start appen: `npm.cmd run dev` og åpne http://localhost:5173
 2. Er du allerede innlogget: gå til **Meg → Start demoen på nytt**.
-3. **Logg inn som ansatt:** trykk **«Demo: ansatt»** under passordfeltet → Logg inn → SMS → passnøkkel → «Jeg forstår».
-4. **Hjem:** du ser bare dine egne oppdrag. Det finnes **ingen** seksjon «TEAMETS OPPDRAG».
-5. **Start demoen på nytt** under Meg.
-6. **Logg inn som leder:** trykk **«Demo: leder»** → Logg inn → resten som før.
-7. **Hjem:** nederst kommer seksjonen **«TEAMETS OPPDRAG»** med to oppdrag «Tildelt Demo Ansatt 2».
-   Legg merke til at de viser bare tid, oppdrag, ansatt og status, ingen kunde eller adresse, og at de ikke kan åpnes.
-8. Bytt språk under **Meg → Språk** og sjekk at de nye tekstene er oversatt.
+3. **Logg inn som ansatt:** trykk **«Demo: ansatt»** under passordfeltet → SMS → passnøkkel → «Jeg forstår».
+4. **Hjem:** du ser bare dine egne oppdrag.
+5. Bytt språk under **Meg → Språk** og sjekk at tekstene er oversatt.
+6. **Feil innlogging:** skriv en annen e-post. Du får «Ukjent bruker. Bruk en av demobrukerne.» og kommer ikke inn.
 
-9. **Feil innlogging:** skriv en annen e-post eller feil passord. Du får «Feil e-postadresse eller passord.» og kommer ikke inn.
+(Oppdatert 8.12: «Demo: leder» og «TEAMETS OPPDRAG» er fjernet fra feltappen, fordi appen bare er for arbeidere.
+Leder-rollen vises i kontorwebben. Se «Feltappen er bare for arbeidere» nederst.)
 
 **Kontorwebben** (se «Sprint 2: felles roller» under for hvordan du starter den):
 
@@ -422,7 +420,7 @@ lese passordene, og de ville blitt offentlige hvis appen publiseres (for eksempe
 
 | Fil | Endring |
 |---|---|
-| `src/screens/Onboarding.tsx` (innlogging) | Passordsjekken er fjernet. «Demo: ansatt» og «Demo: leder» logger inn direkte. Skjemaet logger inn med en demo-e-post, ukjent e-post gir feilmelding. |
+| `src/screens/Onboarding.tsx` (innlogging) | Passordsjekken er fjernet. Demoknappen logger inn direkte. Skjemaet logger inn med en demo-e-post, ukjent e-post gir feilmelding. |
 | `src/i18n/translations.ts` | `demoNote`: «Demo: passordet sjekkes ikke. Ekte innlogging krever en server.» `loginWrong`: «Ukjent bruker. Bruk en av demobrukerne.» På alle 6 språk. |
 | `onedev-kontor/src/features/login/demoAccounts.ts` (Karl) | Feltet `password` og de to passordene er fjernet. |
 | `onedev-kontor/src/features/login/LoginPage.tsx` (Karl) | Demoknappene logger inn direkte. Skjemaet sjekker bare e-post. Tydelig tekst om at passordet ikke sjekkes. Mislykket innlogging logges fortsatt i sikkerhetsloggen. |
@@ -456,3 +454,35 @@ historikken er ikke nok, fordi andre allerede kan ha kopiert det.
 
 Prototypen har ingen ekte innlogging. Hvem som helst kan logge inn som demobruker. Det er bevisst, og står tydelig
 i appen. Ekte innlogging og rollesjekk på serveren er egne backlog-saker.
+
+---
+
+## Feltappen er bare for arbeidere: leder fjernet fra feltappen (8.12)
+
+**Gren:** `mlkias/fjern-passord` (egen commit, fordi begge endringene gjelder innloggingen i `Onboarding.tsx`)
+
+**Funn under testing:** Feltappen hadde en «Demo: leder»-innlogging og seksjonen «TEAMETS OPPDRAG» for ledere.
+Den kom fra Tilgang per rolle i sprint 1, før kontorwebben fantes: da var feltappen eneste sted å vise forskjellen
+på leder og ansatt. Men i casen er feltappen for **håndverkere og selgere i felt**, mens leder og kontor bruker
+**kontorwebben**. Nå som kontorwebben har egen leder-rolle og Lederinnsyn, var lederen i feltappen dobbelt opp,
+og ga mer tilgang enn appen trenger (i strid med prinsippet om minst mulig tilgang).
+
+**Løsning:** Feltappen har bare rollen `worker`. Leder (`leader`) og kontormedarbeider (`staff`) finnes bare i kontorwebben.
+Den felles `shared/roles.ts` beholder alle tre rollene. Sjekken når et oppdrag åpnes («Du har ikke tilgang») er beholdt,
+så en arbeider fortsatt bare ser egne oppdrag.
+
+| Fil | Endring |
+|---|---|
+| `src/screens/Onboarding.tsx` | Knappen «Demo: leder» er fjernet. Bare «Demo: ansatt» er igjen. |
+| `src/data/users.ts` | Bare én demobruker (Demo Ansatt, `worker`). Demo Leder, Demo Ansatt 2, `canLogIn`, `TeamJob` og `TEAM_JOBS` er fjernet. |
+| `src/screens/Home.tsx` | Seksjonen «TEAMETS OPPDRAG» er fjernet. Lista viser egne oppdrag. |
+| `src/i18n/translations.ts` | Nøklene `demoLeader`, `teamJobs` og `assignedTo` er fjernet på alle 6 språk (brukes ikke lenger). |
+
+Tabellene under Oppgave 2 viser hvordan det var i sprint 1. Teststegene der er oppdatert.
+
+**Sjekket:** ingen rester av leder-koden i feltappen (`git grep`), og fortsatt ingen passord i koden.
+`npm.cmd run build` uten feil i begge appene. Kontorwebbens tester består (`test:sync` 3 av 3, `test:contrast` 2 av 2).
+
+**Slik tester du:** I feltappen finnes bare **«Demo: ansatt»** under passordfeltet. Logg inn: Hjem viser egne oppdrag,
+og det finnes ingen seksjon for teamets oppdrag. `leder@example.com` i skjemaet gir «Ukjent bruker».
+I kontorwebben virker **Leder** og **Kontormedarbeider** som før.
