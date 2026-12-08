@@ -14,7 +14,7 @@ import { demoTeamForDate } from '../features/team/demoShifts';
 import { useJobs } from '../lib/useJobs';
 import { Sidebar, type OfficeView } from './Sidebar';
 // Felles tilgangsregler for feltappen og kontorwebben
-import { can } from '../../shared/roles';
+import { can } from '@onedev/shared/roles';
 // Live vaktstatus fra feltappen, så Lederinnsyn bare viser ansatte som faktisk er på vakt
 import { useFieldShift } from '../lib/useFieldShift';
 

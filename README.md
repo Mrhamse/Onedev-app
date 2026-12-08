@@ -5,15 +5,15 @@ Prosjektet har tre deler som kjører sammen på din egen PC:
 
 | Del | Hva det er | Mappe |
 | --- | --- | --- |
-| Feltappen | Mobilapp for håndverkere i felt: dagsplan, oppdrag, tale, vakt og kart | roten (`src/`) |
-| Kontorwebben | Nettside for kontoret og leder: dagens oppdrag, hva som haster, kart og lederinnsyn | `onedev-kontor/` |
-| Serveren (API) | Liten Node-server med demooppdragene som kontorwebben henter | `onedev-kontor/server/` |
+| Feltappen | Mobilapp for håndverkere i felt: dagsplan, oppdrag, tale, vakt og kart | `apps/felt/` |
+| Kontorwebben | Nettside for kontoret og leder: dagens oppdrag, hva som haster, kart og lederinnsyn | `apps/kontor/` |
+| Serveren (API) | Liten Node-server med demooppdragene som kontorwebben henter | `apps/kontor/server/` |
 
 Bygget med **React + TypeScript + Vite**. All data er demodata. Ingen ekte personer, posisjoner, SMS eller innlogging sendes noe sted.
 
 ## Krav
 
-- **Node.js 22.14 eller nyere.** Last ned LTS-versjonen fra [nodejs.org](https://nodejs.org). npm følger med.
+- **Node.js 22.18 eller nyere.** Last ned LTS-versjonen fra [nodejs.org](https://nodejs.org). npm følger med.
 - **Internett** for:
   - første oppstart (pakkene installeres med `npm ci`)
   - kart (OpenStreetMap)
@@ -34,7 +34,7 @@ Dette skjer da:
 
 1. Skriptet sjekker at Node er 22.14 eller nyere. Hvis ikke, sier det hva du må installere, og stopper.
 2. Det sjekker at portene **3001**, **5173** og **5174** er ledige.
-3. Det kjører `npm ci` i roten og i `onedev-kontor/` hvis pakkene mangler. Første gang tar dette et par minutter.
+3. Det kjører `npm ci` i roten hvis pakkene mangler (npm workspaces installerer pakkene til begge appene). Første gang tar dette et par minutter.
 4. Det starter serveren (port 3001), feltappen (port 5173) og kontorwebben (port 5174). Alt lytter bare på `127.0.0.1`, så ingenting er åpent for andre på nettverket.
 5. Når alle tre svarer, åpnes feltappen og kontorwebben av seg selv i **hver sin fane i standard nettleser**. Kontorwebben åpnes sist, så det er den du ser først. Skriptet venter i opptil 120 sekunder på at alt svarer.
 6. Terminalen viser adressene og demokontoene.
@@ -82,31 +82,32 @@ Feltappen er bare for ansatte i felt. Kontor og leder bruker kontorwebben.
 | Mappe | Hvorfor den ikke er med |
 | --- | --- |
 | `node_modules/` | Pakkene er store og laget for hvert operativsystem. `start.mjs` installerer dem med `npm ci` fra `package-lock.json`, så du får nøyaktig de samme versjonene som vi brukte. |
-| `dist/` | Ferdigbygget versjon. Den lages med `npm run build` og trengs ikke for å kjøre prototypen lokalt. |
-| `onedev-kontor/.data/` | Endringer serveren har lagret under testing. Uten den starter serveren med rene demodata. Mappa lages på nytt første gang noe lagres. |
+| `apps/felt/dist/`, `apps/kontor/dist/` | Ferdigbygget versjon. Den lages med `npm run build` og trengs ikke for å kjøre prototypen lokalt. |
+| `apps/kontor/.data/` | Endringer serveren har lagret under testing. Uten den starter serveren med rene demodata. Mappa lages på nytt første gang noe lagres. |
 
 ## Hva appen kan
 
 | Funksjon | Hvor i koden |
 | --- | --- |
-| Språkvalg (norsk, engelsk, polsk, litauisk, latvisk, rumensk) – hele appen bytter språk | `src/i18n/translations.ts` |
-| Innlogging med jobbkonto + SMS-kode + passnøkkel | `src/screens/Onboarding.tsx` |
-| Hjem med dagsplan, neste oppdrag og fast bunnmeny | `src/screens/Home.tsx`, `src/components/ui.tsx` |
-| Kart med OpenStreetMap (Leaflet) + adresseoppslag via Kartverket/Geonorge | `src/geo/`, `src/screens/MapScreens.tsx` |
-| Snakk inn jobben (ekte talegjenkjenning i Chrome/Edge/Safari), talekommandoer, tidtaking | `src/screens/Voice.tsx`, `src/voice/` |
-| Vakt med tidtaker, statistikk og logg | `src/screens/ShiftProfile.tsx` |
-| Tilstand (lagres i nettleseren) og navigasjon | `src/state/AppContext.tsx` |
-| Demodata (oppdrag, kunder) | `src/data/jobs.ts` |
-| Kontorwebben og serveren | `onedev-kontor/` (se `onedev-kontor/README.md`) |
+| Språkvalg (norsk, engelsk, polsk, litauisk, latvisk, rumensk) – hele appen bytter språk | `apps/felt/src/i18n/translations.ts` |
+| Innlogging med jobbkonto + SMS-kode + passnøkkel | `apps/felt/src/screens/Onboarding.tsx` |
+| Hjem med dagsplan, neste oppdrag og fast bunnmeny | `apps/felt/src/screens/Home.tsx`, `apps/felt/src/components/ui.tsx` |
+| Kart med OpenStreetMap (Leaflet) + adresseoppslag via Kartverket/Geonorge | `apps/felt/src/geo/`, `apps/felt/src/screens/MapScreens.tsx` |
+| Snakk inn jobben (ekte talegjenkjenning i Chrome/Edge/Safari), talekommandoer, tidtaking | `apps/felt/src/screens/Voice.tsx`, `apps/felt/src/voice/` |
+| Vakt med tidtaker, statistikk og logg | `apps/felt/src/screens/ShiftProfile.tsx` |
+| Tilstand (lagres i nettleseren) og navigasjon | `apps/felt/src/state/AppContext.tsx` |
+| Demodata (oppdrag, kunder) | `apps/felt/src/data/jobs.ts` |
+| Kontorwebben og serveren | `apps/kontor/` (se `apps/kontor/README.md`) |
 
 ## For utviklere i teamet
 
-`node start.mjs` er laget for eksaminator. Når du utvikler, kan du starte delene hver for seg. Se `onedev-kontor/README.md` og `docs/dokumentasjon-mlkias.md`.
+`node start.mjs` er laget for eksaminator. Når du utvikler, kan du starte delene hver for seg. Se `apps/kontor/README.md` og `docs/dokumentasjon-mlkias.md`.
 
 ```bash
 npm ci           # første gang
 npm run dev      # bare feltappen, på http://localhost:5173
-npm run build    # lager ferdig versjon i dist/ (sjekker også TypeScript-feil)
+npm run build    # bygger begge appene til apps/felt/dist og apps/kontor/dist (sjekker også TypeScript-feil)
+npm test         # tester begge appene
 ```
 
 ### Slik jobber vi sammen
@@ -121,7 +122,7 @@ Knytt gjerne PR-en til saken i Scrumwise-backloggen (skriv navnet på saken i be
 
 ### Legge til eller endre tekst
 
-All tekst ligger i `src/i18n/translations.ts`. Legg nøkkelen inn i `no` først, så i de andre språkene.
+All tekst ligger i `apps/felt/src/i18n/translations.ts`. Legg nøkkelen inn i `no` først, så i de andre språkene.
 TypeScript gir feil hvis et språk mangler en nøkkel. Bruk teksten i en komponent med `t('nøkkel')`.
 
 > Oversettelsene til polsk, litauisk, latvisk og rumensk bør sjekkes av noen som snakker språket før appen brukes på ekte.

@@ -4,7 +4,7 @@ import { LANGS, voiceWords } from '../i18n/translations';
 import type { Lang } from '../i18n/translations';
 import { JOBS } from '../data/jobs';
 import { BackLink, Button, Chip, Icon, Page } from '../components/ui';
-import { can } from '../../onedev-kontor/shared/roles';
+import { can } from '@onedev/shared/roles';
 import { matchCommand, nextJobAfter } from '../voice/commands';
 import type { Intent } from '../voice/commands';
 import { fill, voiceText } from '../voice/texts';

@@ -1,5 +1,5 @@
 // Rollene og tilgangsreglene er felles for feltappen og kontorwebben
-import type { Role } from '../../onedev-kontor/shared/roles';
+import type { Role } from '@onedev/shared/roles';
 
 // Demobruker – IKKE en ekte person.
 // E-posten bruker example.com, som er et domene reservert for eksempler,

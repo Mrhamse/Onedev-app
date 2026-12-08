@@ -3,7 +3,7 @@ import { useApp } from '../state/AppContext';
 import { JOBS, SHIFT, USER } from '../data/jobs';
 import type { Job } from '../data/jobs';
 // Felles tilgangsregler for feltappen og kontorwebben
-import { can } from '../../onedev-kontor/shared/roles';
+import { can } from '@onedev/shared/roles';
 import { BackLink, Button, Chip, Icon, Page } from '../components/ui';
 
 const today = (lang: string) =>
