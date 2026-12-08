@@ -59,4 +59,4 @@ export const JOBS: Job[] = [
 
 export const SHIFT = { from: '07:00', to: '16:00' };
 export const USER = { firstName: 'Ola', fullName: 'Ola Nordmann', initials: 'ON', phoneMasked: '9•• •• 123' };
-export const SMS_CODE = '482915';
+

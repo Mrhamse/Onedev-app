@@ -105,10 +105,17 @@ export function ProfileScreen() {
         </details>
       </div>
 
+      
       <div className="section-head"><span>{t('privacy')}</span></div>
       <div className="set-group">
         <SwitchRow icon="pin" label={t('positionFollows')} sub={t(positionEnabled ? 'positionFollowsSub' : 'settingsPositionOff')} checked={positionEnabled} onChange={setPositionEnabled} />
         <Row icon="eye" label={t('officeSees')} sub={t('officeSeesSub')} onClick={() => go({ name: 'privacy', fromProfile: true })} />
+        <Row
+          icon="info"
+          label="Mine data"
+          sub="Se og slett opplysninger som er lagret om deg"
+          onClick={() => go({ name: 'myData' })}
+        />
       </div>
 
       <div className="section-head"><span>{t('security')}</span></div>
@@ -117,6 +124,7 @@ export function ProfileScreen() {
         <Row icon="logout" label={t('logout')} onClick={logout} danger />
       </div>
       <button type="button" className="link center" onClick={resetDemo}><Icon name="refresh" size={16} />{t('resetDemo')}</button>
+
 
       <div className="section-head"><span>{t('settingsAbout')}</span></div>
       <div className="set-group">

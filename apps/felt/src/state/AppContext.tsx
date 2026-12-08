@@ -29,7 +29,8 @@ export type Screen =
   | { name: 'camera'; jobId: string }
   | { name: 'shift' }
   | { name: 'shiftEnded' }
-  | { name: 'profile' };
+  | { name: 'profile' }
+  | { name: 'myData' };
 
 export type Tab = 'home' | 'map' | 'shift' | 'profile';
 
@@ -57,7 +58,20 @@ const fresh = (): Persisted => ({
   jobs: Object.fromEntries(JOBS.map((j, i) => [j.id, i === 0 ? { done: true, doneAt: '08:47', regSeconds: 24, photos: 1 } : { done: false, photos: 0 }])),
   events: [],
 });
-
+const emptyAfterDeletion = (lang: Lang): Persisted => ({
+  lang,
+  hasPasskey: false,
+  loggedIn: false,
+  userId: null,
+  onboarded: false,
+  shiftStart: null,
+  paused: false,
+  shiftEndedSummary: null,
+  jobs: Object.fromEntries(
+    JOBS.map(j => [j.id, { done: false, photos: 0 }])
+  ),
+  events: [],
+});
 function load(): Persisted {
   try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return { ...fresh(), ...JSON.parse(raw) }; } catch { /* ingen lagring */ }
   return fresh();
@@ -94,6 +108,7 @@ interface Ctx extends Persisted {
   showToast: (t: Toast, ms?: number) => void;
   hideToast: () => void;
   resetDemo: () => void;
+  deleteMyData: () => void;
 }
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -175,7 +190,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addPhoto: (jobId) => patch(d => ({ jobs: { ...d.jobs, [jobId]: { ...d.jobs[jobId], photos: d.jobs[jobId].photos + 1 } } })),
     nextJob: () => JOBS.find(j => !data.jobs[j.id]?.done),
     resetDemo: () => { const lang = data.lang; setData({ ...fresh(), lang }); reset({ name: 'language' }); },
+    deleteMyData: () => {
+  setData(emptyAfterDeletion(data.lang));
+  setPositionEnabled(false);
+  reset({ name: 'login' });
+},
   };
+  
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }
