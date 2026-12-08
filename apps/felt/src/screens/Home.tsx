@@ -10,13 +10,13 @@ const today = (lang: string) =>
   new Date().toLocaleDateString(lang === 'no' ? 'nb-NO' : lang, { weekday: 'long', day: 'numeric', month: 'long' });
 
 function ShiftBanner() {
-  const { t, shiftStart, paused, tab } = useApp();
+  const { t, shiftStart, paused, positionEnabled, tab } = useApp();
   if (!shiftStart) return null;
   const since = new Date(shiftStart).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
   return (
     <button className={`shift-banner${paused ? ' paused' : ''}`} onClick={() => tab('shift')}>
       <span className="dot" />
-      <span><b>{paused ? t('onBreak') : t('onShiftSince', { time: since })}</b><small>{paused ? t('breakSub') : t('sharingUntil')}</small></span>
+      <span><b>{paused ? t('onBreak') : t('onShiftSince', { time: since })}</b><small>{!positionEnabled ? t('settingsPositionOff') : paused ? t('breakSub') : t('sharingUntil')}</small></span>
     </button>
   );
 }

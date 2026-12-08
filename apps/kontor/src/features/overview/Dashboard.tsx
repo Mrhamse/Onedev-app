@@ -5,17 +5,16 @@ import type { JobHandling } from '../jobs/useJobHandling';
 import { demoTeamForDate } from '../team/demoShifts';
 import { TeamStatus } from '../team/TeamStatus';
 import { UrgentJobs } from './UrgentJobs';
-// Live vaktstatus fra feltappen når appene er koblet
-import { useFieldShift } from '../../lib/useFieldShift';
+import type { FieldShift } from '../../lib/useFieldShift';
 
-export function Dashboard({ handling, attentionJobs, today, ...tableProps }: ComponentProps<typeof JobsTable> & {
+export function Dashboard({ handling, attentionJobs, fieldShift, today, ...tableProps }: ComponentProps<typeof JobsTable> & {
   handling: JobHandling;
   attentionJobs: OfficeJob[];
+  fieldShift?: FieldShift;
   today: string;
 }) {
   const { date, jobs, filter, onFilter, onOpen } = tableProps;
   const isToday = date === today;
-  const fieldShift = useFieldShift(__FIELD_APP_DEMO__);
   const team = demoTeamForDate(date, today, fieldShift);
   const shiftCount = team.filter(worker => worker.shift).length;
   const urgent = getUrgentJobs(attentionJobs);

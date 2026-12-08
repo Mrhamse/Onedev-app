@@ -28,6 +28,11 @@ const PATHS = {
   shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,
   msg: <path d="M4 5h16v11H9l-5 4z" />,
   eye: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />,
+  text: <path d="M3 6h14M10 6v13M15 12h6M18 12v7" />,
+  moon: <path d="M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z" />,
+  install: <><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M9 11h6m-3-3v6m-1 4h2" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></>,
   logout: <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />,
   stop: <rect x="7" y="7" width="10" height="10" rx="2" />,
   timer: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4M9 2h6" /></>,
@@ -69,19 +74,20 @@ export function Chip({ children, tone = 'primary', icon }: { children: ReactNode
 export function Page({ children, nav, bottom, className = '' }: { children: ReactNode; nav?: Tab; bottom?: ReactNode; className?: string }) {
   return (
     <div className={`page ${className}`}>
-      <div className={`page-body${nav ? ' with-nav' : ''}`}>{children}</div>
+      <div className="page-body">{children}</div>
+      <ToastView />
       {bottom && <div className="page-bottom">{bottom}</div>}
       {nav && <BottomNav active={nav} />}
-      <ToastView />
     </div>
   );
 }
 
 // ---------- Fast bunnmeny ----------
 export function BottomNav({ active }: { active: Tab }) {
-  const { tab, go, t, nextJob, screen, jobs, shiftStart, paused } = useApp();
+  const { tab, go, t, nextJob, screen, jobs, shiftStart, paused, positionEnabled } = useApp();
   const left = JOBS.filter(j => !jobs[j.id]?.done).length;
   const shift = !shiftStart ? null : paused ? 'paused' : 'on';
+  const shiftLabel = paused ? t('onBreak') : positionEnabled ? t('sharingFollows') : t('onShiftShort');
 
   // Trykk på fanen du allerede står på = rull til toppen. Ellers: gå til fanen (tømmer historikken).
   const press = (id: Tab) => {
@@ -113,7 +119,7 @@ export function BottomNav({ active }: { active: Tab }) {
         <Icon name="mic" size={26} color="#fff" />
       </button>
       {item('shift', 'clock', t('tabShift'),
-        shift ? <span className={`nav-dot ${shift}`} aria-label={shift === 'on' ? t('sharingFollows') : t('onBreak')} /> : null)}
+        shift ? <span className={`nav-dot ${shift}`} aria-label={shiftLabel} /> : null)}
       {item('profile', 'user', t('tabMe'))}
     </nav>
   );

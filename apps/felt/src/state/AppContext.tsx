@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { translations } from '../i18n/translations';
 import type { Key, Lang } from '../i18n/translations';
@@ -7,6 +7,7 @@ import { userByEmail, userById } from '../data/users';
 import type { DemoUser } from '../data/users';
 // Felles roller for feltappen og kontorwebben
 import type { Role } from '@onedev/shared/roles';
+import { readPositionEnabled, setPositionEnabled, subscribePositionPreference } from '@onedev/shared/positionPreference';
 
 // ---------- Skjermer (enkel navigasjon uten router) ----------
 export type Screen =
@@ -79,6 +80,8 @@ interface Ctx extends Persisted {
   login: (email: string) => void;
   finishOnboarding: (withPasskey: boolean) => void;
   logout: () => void;
+  positionEnabled: boolean;
+  setPositionEnabled: (enabled: boolean) => void;
   startShift: () => void;
   togglePause: () => void;
   endShift: () => void;
@@ -97,6 +100,7 @@ const AppCtx = createContext<Ctx | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Persisted>(load);
+  const positionEnabled = useSyncExternalStore(subscribePositionPreference, readPositionEnabled);
   const first: Screen = data.loggedIn ? (data.onboarded ? (data.hasPasskey ? { name: 'relogin' } : { name: 'home' }) : { name: 'language' }) : { name: 'language' };
   const [stack, setStack] = useState<Screen[]>([first]);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -132,6 +136,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     ...data, screen: stack[stack.length - 1], go, back, reset, tab, t, toast, showToast, avgSeconds,
+    positionEnabled, setPositionEnabled,
     hideToast: () => { window.clearTimeout(toastTimer.current); setToast(null); },
     setLang: (lang) => patch({ lang }),
     // Innlogget bruker og rolle. Ukjent bruker gir ansatt (laveste tilgang).

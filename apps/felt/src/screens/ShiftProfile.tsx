@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../state/AppContext';
-import { JOBS, SHIFT, USER } from '../data/jobs';
-import { LANGS } from '../i18n/translations';
+import { JOBS, SHIFT } from '../data/jobs';
 import { Button, Icon, Page } from '../components/ui';
-import type { IconName } from '../components/ui';
 
 function useNow(ms = 15000) {
   const [now, setNow] = useState(Date.now());
@@ -12,7 +10,7 @@ function useNow(ms = 15000) {
 }
 
 export function ShiftScreen() {
-  const { t, shiftStart, paused, startShift, togglePause, endShift, go, jobs, events, avgSeconds } = useApp();
+  const { t, shiftStart, paused, positionEnabled, startShift, togglePause, endShift, go, jobs, events, avgSeconds } = useApp();
   const now = useNow();
   if (!shiftStart) {
     return (
@@ -37,7 +35,7 @@ export function ShiftScreen() {
       <section className="shift-card">
         <small>{t('onShiftSinceCaps', { time: since })}</small>
         <div className="shift-time">{t('hoursMin', { h: Math.floor(mins / 60), m: mins % 60 })}</div>
-        <p>{paused ? t('pausedTitle') : t('autoOff')}</p>
+        <p>{positionEnabled ? t(paused ? 'pausedTitle' : 'autoOff') : t('settingsPositionOff')}</p>
         <div className="row-10">
           <button className="sc-btn" onClick={togglePause}><Icon name={paused ? 'play' : 'pause'} size={18} stroke={2.2} />{paused ? t('resume') : t('takeBreak')}</button>
           <button className="sc-btn light" onClick={() => { endShift(); go({ name: 'shiftEnded' }); }}>{t('endShift')}</button>
@@ -74,40 +72,6 @@ export function ShiftEndedScreen() {
           <div className="stat"><b>{s.avg != null ? `${s.avg} ${t('sec')}` : t('noAvg')}</b><small>{t('avgShort')}</small></div>
         </div>
       </div>
-    </Page>
-  );
-}
-
-function Row({ icon, label, sub, onClick, danger, done }: { icon: IconName; label: string; sub?: string; onClick?: () => void; danger?: boolean; done?: boolean }) {
-  const inner = (<>
-    <Icon name={icon} size={20} color={danger ? 'var(--er)' : 'var(--pr)'} />
-    <span className="grow"><b className={danger ? 'danger' : ''}>{label}</b>{sub && <small>{sub}</small>}</span>
-    {onClick ? <Icon name="chev" size={18} color="#98A2B3" /> : done ? <Icon name="check" size={18} color="var(--ok)" stroke={2.4} /> : null}
-  </>);
-  return onClick ? <button className="set-row" onClick={onClick}>{inner}</button> : <div className="set-row">{inner}</div>;
-}
-
-export function ProfileScreen() {
-  const { t, lang, go, hasPasskey, logout, resetDemo } = useApp();
-  return (
-    <Page nav="profile" className="grey">
-      <div className="profile-head">
-        <div className="avatar">{USER.initials}</div>
-        <div><h2>{USER.fullName}</h2><small className="muted">{t('role')}</small></div>
-      </div>
-      <div className="section-head"><span>{t('settings')}</span></div>
-      <div className="set-group"><Row icon="globe" label={t('language')} sub={LANGS.find(l => l.code === lang)?.name} onClick={() => go({ name: 'language', fromProfile: true })} /></div>
-      <div className="section-head"><span>{t('privacy')}</span></div>
-      <div className="set-group">
-        <Row icon="pin" label={t('positionFollows')} sub={t('positionFollowsSub')} done />
-        <Row icon="eye" label={t('officeSees')} sub={t('officeSeesSub')} onClick={() => go({ name: 'privacy', fromProfile: true })} />
-      </div>
-      <div className="section-head"><span>{t('security')}</span></div>
-      <div className="set-group">
-        <Row icon="face" label={t('passkey')} sub={hasPasskey ? t('passkeyActive') : t('passkeyNone')} done={hasPasskey} />
-        <Row icon="logout" label={t('logout')} onClick={logout} danger />
-      </div>
-      <button className="link center" onClick={resetDemo}><Icon name="refresh" size={16} />{t('resetDemo')}</button>
     </Page>
   );
 }

@@ -2,9 +2,9 @@
 // Sett active=false for å stoppe tracking (f.eks. pause / ikke på vakt).
 
 import { useCallback, useEffect, useState } from 'react';
+import { readPositionEnabled, subscribePositionPreference } from '@onedev/shared/positionPreference';
 import { nearestAddress } from './geonorge';
 import {
-  getMyLocation,
   watchMyLocation,
   type LocationErrorKind,
   type LocationFix,
@@ -26,7 +26,9 @@ export function useLiveLocation(active: boolean) {
   }, []);
 
   useEffect(() => {
-    if (!active) {
+    if (!active || !readPositionEnabled()) {
+      setFix(null);
+      setError(null);
       setLocating(false);
       return;
     }
@@ -39,53 +41,51 @@ export function useLiveLocation(active: boolean) {
         setError(null);
       },
       onError: kind => {
+        if (kind === 'denied') setFix(null);
         setError(kind);
         setLocating(false);
       },
     });
 
-    return () => stop();
-  }, [active, nonce]);
-
-  // ekstra getCurrentPosition når brukeren trykker retry
-  useEffect(() => {
-    if (!active || nonce === 0) return;
-    let cancelled = false;
-    setLocating(true);
-    void getMyLocation()
-      .then(next => {
-        if (cancelled) return;
-        setFix(next);
-        setError(null);
-        setLocating(false);
-      })
-      .catch((e: Error) => {
-        if (cancelled) return;
-        setError((e.message as LocationErrorKind) || 'unavailable');
-        setLocating(false);
-      });
+    // Kan skrus av fra en annen felt-fane mens kartet fortsatt er åpent her.
+    const unsubscribe = subscribePositionPreference(() => {
+      if (!readPositionEnabled()) stop();
+    });
     return () => {
-      cancelled = true;
+      unsubscribe();
+      stop();
     };
   }, [active, nonce]);
 
+  const lat = fix?.point.lat;
+  const lon = fix?.point.lon;
   useEffect(() => {
-    if (!active || !fix) {
+    if (!active || lat === undefined || lon === undefined || !readPositionEnabled()) {
       setAddress(null);
       return;
     }
-    let cancelled = false;
-    nearestAddress(fix.point, 200)
+    const lookup = new AbortController();
+    const unsubscribe = subscribePositionPreference(() => {
+      if (!readPositionEnabled()) lookup.abort();
+    });
+    nearestAddress({ lat, lon }, 200, lookup.signal)
       .then(hit => {
-        if (!cancelled) setAddress(hit);
+        if (!lookup.signal.aborted) setAddress(hit);
       })
       .catch(() => {
-        if (!cancelled) setAddress(null);
+        if (!lookup.signal.aborted) setAddress(null);
       });
     return () => {
-      cancelled = true;
+      unsubscribe();
+      lookup.abort();
     };
-  }, [active, fix?.point.lat, fix?.point.lon]);
+  }, [active, lat, lon]);
 
-  return { fix, address, error, locating, retry };
+  return {
+    fix: active ? fix : null,
+    address: active ? address : null,
+    error: active ? error : null,
+    locating: active && locating,
+    retry,
+  };
 }
