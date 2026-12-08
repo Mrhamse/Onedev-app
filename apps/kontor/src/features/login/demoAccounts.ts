@@ -7,8 +7,8 @@ export type OfficeAccount = { name: string; role: Role };
 // dem i JavaScript-fila nettleseren laster ned. Uten server finnes det ingen ekte passordsjekk.
 export type DemoAccount = OfficeAccount & { email: string };
 
-// Fiktive kontoer til rollespillet i demoen.
+// Fiktive kontoer til rollespillet i demoen. Navnene sier tydelig at det er demo (sikkerhetssak 6).
 export const demoAccounts: DemoAccount[] = [
-  { name: 'Per Hansen', role: 'staff', email: 'kontor@onedev.example' },
-  { name: 'Kari Nilsen', role: 'leader', email: 'leder@onedev.example' },
+  { name: 'Demo Kontoransatt', role: 'staff', email: 'kontor@onedev.example' },
+  { name: 'Demo Leder', role: 'leader', email: 'leder@onedev.example' },
 ];

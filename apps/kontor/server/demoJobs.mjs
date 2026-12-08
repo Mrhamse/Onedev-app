@@ -2,31 +2,32 @@
 // Kartet bruker adressene i oppdragene til å finne koordinatene.
 export const demoDate = '2026-12-01';
 
+// Sikkerhetssak 6: fiktive kunder («Kunde A–D»), likt med feltappen.
 export const demoJobs = [
   {
     id: 'bath', start: '08:00', end: '09:00', type: 'typeInspection',
     title: 'jBath', note: 'nBath', street: 'Storgata', address: 'Storgata 87, 0182 Oslo',
-    customer: 'Per Olsen', assignedTo: 'Ola Nordmann', status: 'completed',
+    customer: 'Kunde A', assignedTo: 'Ola Nordmann', status: 'completed',
     fieldNote: 'Befaringen er gjennomført.', followUp: null, regSeconds: 23, photos: 2,
     updatedAt: '2026-12-01T08:18:00Z',
   },
   {
     id: 'kitchen', start: '10:00', end: '11:00', type: 'typeInspection',
     title: 'jKitchen', note: 'nKitchen', street: 'Kirkegata', address: 'Kirkegata 24, 0153 Oslo',
-    customer: 'Kari Hansen', assignedTo: 'Ola Nordmann', status: 'planned',
+    customer: 'Kunde B', assignedTo: 'Ola Nordmann', status: 'planned',
     fieldNote: null, followUp: { action: 'Send pristilbud', dueDate: '2026-12-02' },
     updatedAt: '2026-12-01T10:06:00Z',
   },
   {
     id: 'door', start: '12:30', end: '14:00', type: 'typeInstall',
     title: 'jDoor', note: 'nDoor', street: 'Thereses gate', address: 'Thereses gate 12, 0168 Oslo',
-    customer: 'Ahmed Ali', assignedTo: 'Ola Nordmann', status: 'in_progress',
+    customer: 'Kunde C', assignedTo: 'Ola Nordmann', status: 'in_progress',
     fieldNote: 'Montering startet ute hos kunden.', followUp: null, updatedAt: '2026-12-01T11:32:00Z',
   },
   {
     id: 'heat', start: '14:30', end: '15:30', type: 'typeService',
     title: 'jHeat', note: 'nHeat', street: 'Bogstadveien', address: 'Bogstadveien 40, 0355 Oslo',
-    customer: 'Lise Berg', assignedTo: 'Ola Nordmann', status: 'planned',
+    customer: 'Kunde D', assignedTo: 'Ola Nordmann', status: 'planned',
     fieldNote: null, followUp: null, updatedAt: null,
   },
 ];
