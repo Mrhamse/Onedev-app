@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useApp } from '../state/AppContext';
 import { LANGS, translations } from '../i18n/translations';
 import { BackLink, Button, Icon, Logo, Page } from '../components/ui';
-import { SMS_CODE, USER } from '../data/jobs';
+import { USER } from '../data/jobs';
 // Tilgang per rolle: finner demobrukeren (og dermed rollen) til e-posten ved innlogging
 import { findLoginUser } from '../data/users';
 // Logoen «Dagen i felt», vist stort på «Hei igjen»-skjermen
@@ -104,30 +104,87 @@ export function LoginScreen() {
   );
 }
 
-// 04 SMS-kode (koden "kommer" etter 1,5 sek som et varsel)
+
+// 04 SMS-kode – tilfeldig kode, 5 minutters utløp og maks 5 forsøk
 export function SmsScreen() {
   const { t, go, back } = useApp();
   const [code, setCode] = useState('');
   const [notif, setNotif] = useState(false);
   const [auto, setAuto] = useState(false);
   const [error, setError] = useState('');
+  const [smsCode, setSmsCode] = useState('');
   const input = useRef<HTMLInputElement>(null);
 
+  const [expiresAt, setExpiresAt] = useState(0);
+  const [attempts, setAttempts] = useState(0);
+
   useEffect(() => {
+    const randomBytes = new Uint32Array(1);
+    crypto.getRandomValues(randomBytes);
+    const generatedCode = String(randomBytes[0] % 1000000).padStart(6, '0');
+
+    setSmsCode(generatedCode);
+    setExpiresAt(Date.now() + 5 * 60 * 1000);
+
     const a = window.setTimeout(() => setNotif(true), 1500);
-    const b = window.setTimeout(() => { setCode(SMS_CODE); setAuto(true); setNotif(false); }, 4500);
-    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+    const b = window.setTimeout(() => {
+      setCode(generatedCode);
+      setAuto(true);
+      setNotif(false);
+    }, 4500);
+
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
   }, []);
 
-  const fill = () => { setCode(SMS_CODE); setAuto(true); setNotif(false); };
-  const confirm = () => { if (code === SMS_CODE) go({ name: 'passkey' }); else setError(t('smsWrong')); };
+  const returnToLogin = (message: string) => {
+    setError(message);
+    window.setTimeout(() => go({ name: 'login' }), 1500);
+  };
+
+  const fill = () => {
+    if (Date.now() >= expiresAt) {
+      returnToLogin('SMS-koden har utløpt. Logg inn på nytt.');
+      return;
+    }
+
+    setCode(smsCode);
+    setAuto(true);
+    setNotif(false);
+  };
+
+  const confirm = () => {
+    if (Date.now() >= expiresAt) {
+      returnToLogin('SMS-koden har utløpt. Logg inn på nytt.');
+      return;
+    }
+
+    if (code === smsCode) {
+      go({ name: 'passkey' });
+      return;
+    }
+
+    const nextAttempts = attempts + 1;
+    setAttempts(nextAttempts);
+    setError(`Feil kode. Forsøk ${nextAttempts} av 5.`);
+
+    if (nextAttempts >= 5) {
+      returnToLogin('For mange feil forsøk. Logg inn på nytt.');
+    }
+  };
 
   return (
     <Page bottom={<Button onClick={confirm} disabled={code.length !== 6}>{t('confirm')}</Button>}>
       {notif && (
         <button className="sms-notif" onClick={fill}>
           <span className="sms-icon"><Icon name="msg" color="#fff" size={18} /></span>
-          <span><small>{t('messagesNow')}</small><b>OneDev: {t('smsNotif', { code: SMS_CODE })}</b><small>{t('tapToFill')}</small></span>
+          <span>
+            <small>{t('messagesNow')}</small>
+            <b>OneDev: {t('smsNotif', { code: smsCode })}</b>
+            <small>{t('tapToFill')}</small>
+          </span>
         </button>
       )}
       <BackLink label={t('back')} onClick={back} />
@@ -136,28 +193,80 @@ export function SmsScreen() {
         <p className="muted">{t('smsSent', { phone: USER.phoneMasked })}</p>
       </header>
       <div className="code-boxes" onClick={() => input.current?.focus()}>
-        {Array.from({ length: 6 }, (_, i) => <span key={i} className={`code-box${code[i] ? ' filled' : ''}`}>{code[i] ?? ''}</span>)}
-        <input ref={input} className="code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); setAuto(false); }} aria-label={t('smsTitle')} />
+        {Array.from({ length: 6 }, (_, i) => (
+          <span key={i} className={`code-box${code[i] ? ' filled' : ''}`}>
+            {code[i] ?? ''}
+          </span>
+        ))}
+        <input
+          ref={input}
+          className="code-input"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={6}
+          value={code}
+          onChange={e => {
+            setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+            setError('');
+            setAuto(false);
+          }}
+          aria-label={t('smsTitle')}
+        />
       </div>
-      <p className={`small ${error ? 'error' : auto ? 'ok' : 'muted'}`}>{error || (auto ? t('smsAutofilled') : t('smsWaiting'))}</p>
+      <p className={`small ${error ? 'error' : auto ? 'ok' : 'muted'}`}>
+        {error || (auto ? t('smsAutofilled') : t('smsWaiting'))}
+      </p>
     </Page>
   );
 }
 
-// 06 Lag passnøkkel (simulert Face ID)
+// 06 Opprett passnøkkel
 export function PasskeyScreen() {
   const { t, go, finishOnboarding } = useApp();
   const [scanning, setScanning] = useState(false);
-  const create = () => { setScanning(true); window.setTimeout(() => { finishOnboarding(true); go({ name: 'privacy' }); }, 1400); };
+
+  const create = () => {
+    setScanning(true);
+    window.setTimeout(() => {
+      finishOnboarding(true);
+      go({ name: 'privacy' });
+    }, 1400);
+  };
+
   return (
-    <Page bottom={<><Button icon="face" onClick={create} disabled={scanning}>{scanning ? t('pkScanning') : t('pkCreate')}</Button><Button variant="ghost" onClick={() => { finishOnboarding(false); go({ name: 'privacy' }); }}>{t('notNow')}</Button></>}>
+    <Page
+      bottom={
+        <>
+          <Button icon="face" onClick={create} disabled={scanning}>
+            {scanning ? t('pkScanning') : t('pkCreate')}
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              finishOnboarding(false);
+              go({ name: 'privacy' });
+            }}
+          >
+            {t('notNow')}
+          </Button>
+        </>
+      }
+    >
       <div className="center-col pt-40">
-        <div className={`big-icon${scanning ? ' pulse' : ''}`}><Icon name="face" size={52} stroke={1.8} /></div>
+        <div className={`big-icon${scanning ? ' pulse' : ''}`}>
+          <Icon name="face" size={52} stroke={1.8} />
+        </div>
         <h1 className="center">{t('pkTitle')}</h1>
         <p className="muted center">{t('pkSub')}</p>
       </div>
+
       <div className="card-soft stack-10">
-        {(['pk1', 'pk2', 'pk3'] as const).map(k => <div key={k} className="row-10"><Icon name="check" size={18} color="var(--ok)" stroke={2.4} />{t(k)}</div>)}
+        {(['pk1', 'pk2', 'pk3'] as const).map(k => (
+          <div key={k} className="row-10">
+            <Icon name="check" size={18} color="var(--ok)" stroke={2.4} />
+            {t(k)}
+          </div>
+        ))}
       </div>
     </Page>
   );
