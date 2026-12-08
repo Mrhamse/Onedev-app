@@ -6,7 +6,7 @@ import { JOBS } from '../data/jobs';
 import { userByEmail, userById } from '../data/users';
 import type { DemoUser } from '../data/users';
 // Felles roller for feltappen og kontorwebben
-import type { Role } from '../../onedev-kontor/shared/roles';
+import type { Role } from '@onedev/shared/roles';
 
 // ---------- Skjermer (enkel navigasjon uten router) ----------
 export type Screen =

@@ -9,9 +9,11 @@
     "preview": "vite preview --host 127.0.0.1",
     "dev:api": "node --watch server/index.mjs",
     "test:sync": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/sync.test.mjs",
-    "test:contrast": "node --test tests/contrast.test.mjs"
+    "test:contrast": "node --test tests/contrast.test.mjs",
+    "test": "npm run test:sync && npm run test:contrast"
   },
   "dependencies": {
+    "@onedev/shared": "*",
     "leaflet": "^1.9.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

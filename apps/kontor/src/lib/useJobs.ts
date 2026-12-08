@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { createJobsApi } from '../../shared/jobsApi';
-import type { JobAttention, JobSchedule, SharedJob } from '../../shared/jobContract';
+import { createJobsApi } from '@onedev/shared/jobsApi';
+import type { JobAttention, JobSchedule, SharedJob } from '@onedev/shared/jobContract';
 import { useFieldDemo } from './useFieldDemo';
 
 const api = createJobsApi(import.meta.env.VITE_API_URL);

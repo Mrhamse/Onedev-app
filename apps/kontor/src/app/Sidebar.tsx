@@ -1,6 +1,6 @@
 import type { OfficeAccount } from '../features/login/demoAccounts';
 // Rollenavnet hentes fra den felles tilgangsmodulen (samme for feltapp og kontorweb)
-import { ROLE_LABELS } from '../../shared/roles';
+import { ROLE_LABELS } from '@onedev/shared/roles';
 // Logoen «Dagen i felt». Vite gjør importen om til riktig filadresse i bygget.
 import logo from '../assets/logo-svart-bakgrunn.svg';
 
