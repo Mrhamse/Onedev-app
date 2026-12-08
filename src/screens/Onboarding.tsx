@@ -42,7 +42,22 @@ export function LoginScreen() {
   const [pw, setPw] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
-  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && pw.length > 0;
+  // Sikkerhetssak 4: passordet sjekkes ikke lenger i prototypen.
+  // Før sto demopassordet i klartekst i koden, og da kunne alle lese det i
+  // JavaScript-fila nettleseren laster ned. Uten server finnes det ingen ekte passordsjekk,
+  // så vi later ikke som. Ekte innlogging må gjøres på en server (egen backlog-sak).
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  // Logger inn som demobrukeren til e-posten. Ukjent e-post gir feilmelding.
+  const signInAs = (address: string) => {
+    const user = findLoginUser(address);
+    if (!user) {
+      setError(t('loginWrong'));
+      return;
+    }
+    login(user.email); // e-posten bestemmer hvilken demobruker og rolle som logges inn
+    go({ name: 'sms' });
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -51,18 +66,7 @@ export function LoginScreen() {
       setError(t('invalidEmail'));
       return;
     }
-
-    // Bare demobrukere som kan logge inn godtas, og passordet må stemme.
-    // Før godtok sjekken bare én fast bruker; nå godtas både demo-ansatt og demo-leder,
-    // så rollene kan vises. Passordet i klartekst fjernes i sikkerhetssak 4.
-    const user = findLoginUser(email);
-    if (!user || pw !== 'demo-passord') {
-      setError(t('loginWrong'));
-      return;
-    }
-
-    login(user.email); // e-posten bestemmer hvilken demobruker og rolle som logges inn
-    go({ name: 'sms' });
+    signInAs(email);
   };
 
   return (
@@ -85,11 +89,11 @@ export function LoginScreen() {
           </div>
         </label>
         {error && <p className="error">{error}</p>}
-        {/* Tilgang per rolle: to demobrukere å velge mellom, så vi kan vise forskjellen
-            på ansatt og leder. E-postene er ikke ekte (example.com). */}
+        {/* Demobruker: feltappen er bare for arbeidere, så det finnes bare én demobruker her.
+            Ledere og kontor logger inn på kontorwebben. E-posten er ikke ekte (example.com).
+            Knappen logger inn direkte, uten passord (sikkerhetssak 4). */}
         <div className="row-10 wrap">
-          <button type="button" className="link" onClick={() => { setEmail('ansatt@example.com'); setPw('demo-passord'); setError(''); }}>{t('demoEmployee')}</button>
-          <button type="button" className="link" onClick={() => { setEmail('leder@example.com'); setPw('demo-passord'); setError(''); }}>{t('demoLeader')}</button>
+          <button type="button" className="link" onClick={() => signInAs('ansatt@example.com')}>{t('demoEmployee')}</button>
         </div>
         <div className="info"><Icon name="msg" size={18} />{t('smsInfo')}</div>
         <p className="small muted">{t('demoNote')}</p>
