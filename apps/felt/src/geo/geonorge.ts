@@ -56,10 +56,17 @@ export async function lookupAddress(query: string): Promise<GeoAddress | null> {
   return hits[0] ?? null;
 }
 
+// 3 desimaler er omtrent 100 meter. Kartverket trenger ikke nøyaktig GPS.
+function coarse(n: number): number {
+  return Math.round(n * 1000) / 1000;
+}
+
 // Finn adresser nær et punkt (brukes bl.a. fra GPS)
 export async function searchNear(point: LatLng, radiusMeters = 200, limit = 10, signal?: AbortSignal): Promise<GeoAddress[]> {
+  const lat = coarse(point.lat);
+  const lon = coarse(point.lon);
   const url =
-    `${BASE}/punktsok?lat=${point.lat}&lon=${point.lon}` +
+    `${BASE}/punktsok?lat=${lat}&lon=${lon}` +
     `&radius=${radiusMeters}&treffPerSide=${limit}`;
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Geonorge ${res.status}`);
