@@ -75,7 +75,7 @@ Alle kontoene er fiktive. **Passordet sjekkes ikke** i demoen, fordi ekte innlog
 | Feltappen | `ansatt@example.com` | Ansatt i felt |
 
 - **Kontorwebben:** trykk på en av demoknappene, eller skriv e-posten.
-- **Feltappen:** trykk **Demo: ansatt**. SMS-koden (`482915`) fylles inn av seg selv etter noen sekunder. Passnøkkel kan hoppes over med **Ikke nå**.
+- **Feltappen:** trykk **Demo: ansatt**. SMS-koden er tilfeldig hver gang og fylles inn av seg selv etter noen sekunder (eller trykk på SMS-varselet øverst). Passnøkkel kan hoppes over med **Ikke nå**.
 
 Feltappen er bare for ansatte i felt. Kontor og leder bruker kontorwebben.
 
