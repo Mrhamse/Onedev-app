@@ -22,7 +22,8 @@ Kort sagt: **OpenStreetMap** til selve kartet (Leaflet), og **Kartverket/Geonorg
 2. Når kartet åpnes, spør `JobMap` Geonorge om lat/lon og setter pins.
 3. Når du starter vakt (ikke pause), starter GPS. Blå prikk = deg.
 4. Underteksten kan vise «Nær …» hvis Geonorge finner en adresse nær deg.
-5. Pause / avslutt vakt → GPS stoppes.
+5. Før `punktsok` rundes koordinatene av til 3 desimaler (omtrent 100 meter). Kartverket får ikke den nøyaktige GPS-en. Personvernskjermen sier at adressen slås opp hos Kartverket.
+6. Pause / avslutt vakt → GPS stoppes.
 
 Kart-UI ligger i `src/screens/MapScreens.tsx`.
 

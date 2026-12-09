@@ -59,8 +59,11 @@ export function useLiveLocation(active: boolean) {
 
   const lat = fix?.point.lat;
   const lon = fix?.point.lon;
+  // Samme avrunding som i geonorge.ts, så vi ikke slår opp på nytt for hver lille GPS-endring.
+  const coarseLat = lat === undefined ? undefined : Math.round(lat * 1000) / 1000;
+  const coarseLon = lon === undefined ? undefined : Math.round(lon * 1000) / 1000;
   useEffect(() => {
-    if (!active || lat === undefined || lon === undefined || !readPositionEnabled()) {
+    if (!active || coarseLat === undefined || coarseLon === undefined || !readPositionEnabled()) {
       setAddress(null);
       return;
     }
@@ -68,7 +71,7 @@ export function useLiveLocation(active: boolean) {
     const unsubscribe = subscribePositionPreference(() => {
       if (!readPositionEnabled()) lookup.abort();
     });
-    nearestAddress({ lat, lon }, 200, lookup.signal)
+    nearestAddress({ lat: coarseLat, lon: coarseLon }, 200, lookup.signal)
       .then(hit => {
         if (!lookup.signal.aborted) setAddress(hit);
       })
@@ -79,7 +82,7 @@ export function useLiveLocation(active: boolean) {
       unsubscribe();
       lookup.abort();
     };
-  }, [active, lat, lon]);
+  }, [active, coarseLat, coarseLon]);
 
   return {
     fix: active ? fix : null,
