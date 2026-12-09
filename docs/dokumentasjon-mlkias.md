@@ -3,6 +3,18 @@
 Denne fila samler hva som er gjort, hvorfor, og hvordan det testes.
 Den blir grunnlaget for PDF-dokumentasjonen når sprinten er ferdig.
 
+> **Mappene er flyttet (8.12, PR #17 av Hamse, npm workspaces).** Stiene i loggen under viser hvor filene lå
+> da endringen ble gjort. I dag ligger de her:
+>
+> | Før | Nå |
+> |---|---|
+> | `src/`, `public/`, `index.html` (feltappen i roten) | `apps/felt/src/`, `apps/felt/public/`, `apps/felt/index.html` |
+> | `onedev-kontor/` (kontorwebben og serveren) | `apps/kontor/` |
+> | `onedev-kontor/shared/` (felles roller og API) | `packages/shared/`, importeres som `@onedev/shared` |
+>
+> `start.mjs`, `package.json`, `README.md` og `docs/` ligger fortsatt i roten.
+> Hele prosjektet startes med `node start.mjs` fra roten.
+
 ---
 
 ## Oppgave 1: Fungerende registreringsflyt (5 poeng)
@@ -305,7 +317,9 @@ under kontorwebbens adresse (`/felt/`) i samme nettleser. Begge bruker de samme 
 og feltappen var startet uten `--base /felt/`. Derfor var appene ikke koblet. De ble stoppet og startet på
 nytt på de samme portene (ingen nye porter åpnet). Alle tjenestene lytter bare på `127.0.0.1` (egen PC).
 
-**Oppstart i PowerShell** (Karls README bruker Mac/Linux-syntaks som ikke virker i PowerShell):
+**Oppstart i PowerShell** (Karls README bruker Mac/Linux-syntaks som ikke virker i PowerShell).
+*Merk (8.12): dette var fremgangsmåten før `start.mjs` og flyttingen til `apps/`. I dag holder det med
+`node start.mjs` i roten. Se seksjonen «Startskript for eksaminator» nederst.*
 
 ```powershell
 # Terminal 1, i onedev-kontor: serveren
@@ -548,3 +562,24 @@ Ingen kode i appene eller serveren er endret.
    Logg inn på kontorwebben med en demoknapp: oppdraget vises som fullført.
 3. Trykk Ctrl+C i terminalen. Meldingen «Alt er stoppet. Portene 3001, 5173 og 5174 er ledige igjen.» skal vises.
 4. Opptatt port: start `node start.mjs` i to terminaler. Den andre skal si hvilke porter som er opptatt, og stoppe.
+
+## Retting etter teamets endringer: SMS-tekst og nye mapper (9.12)
+
+**Hvorfor:** Etter `git pull` 9.12 kontrollerte jeg teamets nye kode. Bygg, tester (15 av 15), `npm audit` og
+`node start.mjs` var OK. Men to av mine tekster var blitt feil:
+
+- Faisal gjorde SMS-koden tilfeldig, med 5 minutters utløp og maks 5 forsøk (PR #20). Den faste koden `482915`
+  finnes ikke lenger, men sto fortsatt i terminalmeldingen fra `start.mjs` og i README.
+- Hamse flyttet mappene til `apps/` og `packages/` (PR #17). Stiene i denne dokumentasjonen viste fortsatt den
+  gamle strukturen.
+
+| Fil | Endring |
+|---|---|
+| `start.mjs` | Meldingen sier nå at SMS-koden er tilfeldig og fylles inn av seg selv. Kommentaren om hvor demokontoene ligger er oppdatert. |
+| `README.md` | Samme retting av SMS-teksten under «Logge inn med demokonto». |
+| `docs/dokumentasjon-mlkias.md` | Ny tabell øverst over gamle og nye mapper, og en merknad ved den gamle oppstartsguiden om at `node start.mjs` gjelder nå. De gamle stiene i loggen er beholdt, fordi de viser hvor filene lå da endringen ble gjort. |
+
+Ingen kode i appene eller serveren er endret.
+
+**Slik tester du:** Kjør `node start.mjs`. Under «Demokontoer» i terminalen står det at SMS-koden fylles inn av seg
+selv, uten noe fast tall. Logg inn i feltappen med **Demo: ansatt**: koden fylles inn etter noen sekunder.

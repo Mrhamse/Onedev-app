@@ -314,7 +314,9 @@ function openBrowser(url) {
 
 // Demokontoene er hentet fra koden:
 //   apps/kontor/src/features/login/demoAccounts.ts (kontorwebben)
-//   apps/felt/src/data/users.ts og apps/felt/src/data/jobs.ts (feltappen, SMS-koden)
+//   apps/felt/src/data/users.ts (feltappen)
+// SMS-koden i feltappen er tilfeldig hver gang (apps/felt/src/screens/Onboarding.tsx),
+// så vi skriver ikke noe fast tall her.
 // Alle navn og e-poster er fiktive.
 function printWelcome() {
   console.log(`
@@ -334,7 +336,8 @@ function printWelcome() {
                    eller trykk på en av demoknappene
     Feltappen:     ansatt@example.com     (Ansatt i felt)
                    eller trykk «Demo: ansatt»
-                   SMS-koden 482915 fylles inn av seg selv
+                   SMS-koden fylles inn av seg selv etter
+                   noen sekunder (den er tilfeldig hver gang)
 
   Trykk Ctrl+C i dette vinduet for å stoppe alt.
 ==============================================================
