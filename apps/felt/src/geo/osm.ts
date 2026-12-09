@@ -22,12 +22,16 @@ export function addOsmTiles(map: L.Map): L.TileLayer {
   }).addTo(map);
 }
 
-// Nummererte pins i app-fargene (ikke standard Leaflet-ikon)
+// Nummererte pins i app-fargene (ikke standard Leaflet-ikon).
+// Teksten settes med textContent, så den ikke kan bli til HTML senere.
 export function jobMarkerIcon(label: string, done: boolean): L.DivIcon {
-  const bg = done ? '#98A2B3' : '#0B5D6B';
+  const el = document.createElement('div');
+  el.className = 'onedev-pin-inner';
+  el.style.background = done ? '#98A2B3' : '#0B5D6B';
+  el.textContent = label;
   return L.divIcon({
     className: 'onedev-pin',
-    html: `<div class="onedev-pin-inner" style="background:${bg}">${label}</div>`,
+    html: el,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   });
