@@ -1,4 +1,6 @@
 import { defineConfig } from 'vite';
+// Content Security Policy i det ferdige bygget (backlog #64289). Forklart i packages/shared/csp.ts.
+import { cspPlugin } from '../../packages/shared/csp.ts';
 
 const apiTarget = process.env.API_PROXY_TARGET || 'http://127.0.0.1:3001';
 // Behold webadressen i Host-headeren når nettleseren lagrer via Vite.
@@ -16,6 +18,7 @@ export default defineConfig(({ command, isPreview }) => {
   } : {};
 
   return {
+    plugins: [cspPlugin()],
     define: { __FIELD_APP_DEMO__: JSON.stringify(Boolean(fieldAppPort)) },
     server: { proxy: { ...proxy, ...fieldProxy } },
     preview: { proxy },
