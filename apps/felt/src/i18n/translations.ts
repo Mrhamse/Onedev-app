@@ -120,7 +120,10 @@ const no = {
   settingsChangedJobs: "Endrede oppdrag: {count}",
   settings: 'INNSTILLINGER', language: 'Språk', privacy: 'PERSONVERN', positionFollows: 'Posisjon følger vakta', positionFollowsSub: 'Deles bare mens du er på vakt',
   officeSees: 'Dette ser kontoret', officeSeesSub: 'Oppdrag, bilder og posisjon i vakt', security: 'SIKKERHET', passkey: 'Passnøkkel',
-  passkeyActive: 'Aktiv på denne telefonen', passkeyNone: 'Ikke laget', logout: 'Logg ut', resetDemo: 'Start demoen på nytt', role: 'Håndverker · Byggmester AS',
+  passkeyActive: 'Aktiv på denne telefonen', passkeyNone: 'Ikke laget', logout: 'Logg ut',
+  // Vises når appen har logget ut automatisk etter 15 minutter uten aktivitet (state/session.ts)
+  idleLoggedOut: 'Du ble logget ut etter 15 minutter uten aktivitet.',
+resetDemo: 'Start demoen på nytt', role: 'Håndverker · Byggmester AS',
   appTagline: 'Dagen i felt', meSharing: 'Meg (deles)', meHidden: 'Meg (skjult)', mainMenu: 'Hovedmeny',
 };
 
@@ -214,7 +217,9 @@ const en: Dict = {
   settingsChangedJobs: "Changed jobs: {count}",
   settings: 'SETTINGS', language: 'Language', privacy: 'PRIVACY', positionFollows: 'Location follows your shift', positionFollowsSub: 'Only shared while you are on shift',
   officeSees: 'What the office sees', officeSeesSub: 'Jobs, photos and location during shift', security: 'SECURITY', passkey: 'Passkey',
-  passkeyActive: 'Active on this phone', passkeyNone: 'Not created', logout: 'Log out', resetDemo: 'Restart the demo', role: 'Craftsperson · Byggmester AS',
+  passkeyActive: 'Active on this phone', passkeyNone: 'Not created', logout: 'Log out',
+  idleLoggedOut: 'You were logged out after 15 minutes of inactivity.',
+resetDemo: 'Restart the demo', role: 'Craftsperson · Byggmester AS',
   appTagline: 'Your day in the field', meSharing: 'Me (shared)', meHidden: 'Me (hidden)', mainMenu: 'Main menu',
 };
 
@@ -305,7 +310,9 @@ const pl: Dict = {
   settingsChangedJobs: "Zmienione zlecenia: {count}",
   settings: 'USTAWIENIA', language: 'Język', privacy: 'PRYWATNOŚĆ', positionFollows: 'Lokalizacja zgodna ze zmianą', positionFollowsSub: 'Udostępniana tylko podczas zmiany',
   officeSees: 'Co widzi biuro', officeSeesSub: 'Zlecenia, zdjęcia i lokalizacja w czasie zmiany', security: 'BEZPIECZEŃSTWO', passkey: 'Klucz dostępu',
-  passkeyActive: 'Aktywny na tym telefonie', passkeyNone: 'Nie utworzono', logout: 'Wyloguj się', resetDemo: 'Uruchom demo od nowa', role: 'Rzemieślnik · Byggmester AS',
+  passkeyActive: 'Aktywny na tym telefonie', passkeyNone: 'Nie utworzono', logout: 'Wyloguj się',
+  idleLoggedOut: 'Wylogowano po 15 minutach bezczynności.',
+resetDemo: 'Uruchom demo od nowa', role: 'Rzemieślnik · Byggmester AS',
   appTagline: 'Twój dzień w terenie', meSharing: 'Ja (udostępniane)', meHidden: 'Ja (ukryte)', mainMenu: 'Menu główne',
 };
 
@@ -396,7 +403,9 @@ const lt: Dict = {
   settingsChangedJobs: "Pakeistos užduotys: {count}",
   settings: 'NUSTATYMAI', language: 'Kalba', privacy: 'PRIVATUMAS', positionFollows: 'Vieta pagal pamainą', positionFollowsSub: 'Bendrinama tik pamainos metu',
   officeSees: 'Ką mato biuras', officeSeesSub: 'Užduotys, nuotraukos ir vieta pamainos metu', security: 'SAUGUMAS', passkey: 'Prieigos raktas',
-  passkeyActive: 'Aktyvus šiame telefone', passkeyNone: 'Nesukurtas', logout: 'Atsijungti', resetDemo: 'Pradėti demo iš naujo', role: 'Meistras · Byggmester AS',
+  passkeyActive: 'Aktyvus šiame telefone', passkeyNone: 'Nesukurtas', logout: 'Atsijungti',
+  idleLoggedOut: 'Jūs buvote atjungti po 15 minučių neveiklumo.',
+resetDemo: 'Pradėti demo iš naujo', role: 'Meistras · Byggmester AS',
   appTagline: 'Jūsų diena objekte', meSharing: 'Aš (bendrinama)', meHidden: 'Aš (paslėpta)', mainMenu: 'Pagrindinis meniu',
 };
 
@@ -487,7 +496,9 @@ const lv: Dict = {
   settingsChangedJobs: "Mainīti uzdevumi: {count}",
   settings: 'IESTATĪJUMI', language: 'Valoda', privacy: 'PRIVĀTUMS', positionFollows: 'Atrašanās vieta pēc maiņas', positionFollowsSub: 'Kopīgota tikai maiņas laikā',
   officeSees: 'Ko redz birojs', officeSeesSub: 'Uzdevumi, foto un atrašanās vieta maiņā', security: 'DROŠĪBA', passkey: 'Piekļuves atslēga',
-  passkeyActive: 'Aktīva šajā tālrunī', passkeyNone: 'Nav izveidota', logout: 'Izrakstīties', resetDemo: 'Sākt demo no jauna', role: 'Amatnieks · Byggmester AS',
+  passkeyActive: 'Aktīva šajā tālrunī', passkeyNone: 'Nav izveidota', logout: 'Izrakstīties',
+  idleLoggedOut: 'Jūs tikāt izrakstīts pēc 15 minūšu neaktivitātes.',
+resetDemo: 'Sākt demo no jauna', role: 'Amatnieks · Byggmester AS',
   appTagline: 'Jūsu diena objektā', meSharing: 'Es (kopīgots)', meHidden: 'Es (paslēpts)', mainMenu: 'Galvenā izvēlne',
 };
 
@@ -578,7 +589,9 @@ const ro: Dict = {
   settingsChangedJobs: "Lucrări modificate: {count}",
   settings: 'SETĂRI', language: 'Limbă', privacy: 'CONFIDENȚIALITATE', positionFollows: 'Locația urmează tura', positionFollowsSub: 'Partajată doar în timpul turei',
   officeSees: 'Ce vede biroul', officeSeesSub: 'Lucrări, poze și locație în tură', security: 'SECURITATE', passkey: 'Cheie de acces',
-  passkeyActive: 'Activă pe acest telefon', passkeyNone: 'Nu a fost creată', logout: 'Deconectează-te', resetDemo: 'Repornește demo-ul', role: 'Meșter · Byggmester AS',
+  passkeyActive: 'Activă pe acest telefon', passkeyNone: 'Nu a fost creată', logout: 'Deconectează-te',
+  idleLoggedOut: 'Ai fost deconectat după 15 minute de inactivitate.',
+resetDemo: 'Repornește demo-ul', role: 'Meșter · Byggmester AS',
   appTagline: 'Ziua ta pe teren', meSharing: 'Eu (partajat)', meHidden: 'Eu (ascuns)', mainMenu: 'Meniu principal',
 };
 
