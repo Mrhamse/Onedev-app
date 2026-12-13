@@ -124,7 +124,8 @@ const no = {
   // Vises når appen har logget ut automatisk etter 15 minutter uten aktivitet (state/session.ts)
   idleLoggedOut: 'Du ble logget ut etter 15 minutter uten aktivitet.',
 resetDemo: 'Start demoen på nytt', role: 'Håndverker · Byggmester AS',
-  appTagline: 'Dagen i felt', meSharing: 'Meg (deles)', meHidden: 'Meg (skjult)', mainMenu: 'Hovedmeny',
+  // appTagline er appens navn (vises under «OneDev» ved logoen). Det er et egennavn og oversettes ikke.
+  appTagline: 'Feltlogg', meSharing: 'Meg (deles)', meHidden: 'Meg (skjult)', mainMenu: 'Hovedmeny',
 };
 
 export type Key = keyof typeof no;
@@ -220,7 +221,7 @@ const en: Dict = {
   passkeyActive: 'Active on this phone', passkeyNone: 'Not created', logout: 'Log out',
   idleLoggedOut: 'You were logged out after 15 minutes of inactivity.',
 resetDemo: 'Restart the demo', role: 'Craftsperson · Byggmester AS',
-  appTagline: 'Your day in the field', meSharing: 'Me (shared)', meHidden: 'Me (hidden)', mainMenu: 'Main menu',
+  appTagline: 'Feltlogg', meSharing: 'Me (shared)', meHidden: 'Me (hidden)', mainMenu: 'Main menu',
 };
 
 const pl: Dict = {
@@ -313,7 +314,7 @@ const pl: Dict = {
   passkeyActive: 'Aktywny na tym telefonie', passkeyNone: 'Nie utworzono', logout: 'Wyloguj się',
   idleLoggedOut: 'Wylogowano po 15 minutach bezczynności.',
 resetDemo: 'Uruchom demo od nowa', role: 'Rzemieślnik · Byggmester AS',
-  appTagline: 'Twój dzień w terenie', meSharing: 'Ja (udostępniane)', meHidden: 'Ja (ukryte)', mainMenu: 'Menu główne',
+  appTagline: 'Feltlogg', meSharing: 'Ja (udostępniane)', meHidden: 'Ja (ukryte)', mainMenu: 'Menu główne',
 };
 
 const lt: Dict = {
@@ -406,7 +407,7 @@ const lt: Dict = {
   passkeyActive: 'Aktyvus šiame telefone', passkeyNone: 'Nesukurtas', logout: 'Atsijungti',
   idleLoggedOut: 'Jūs buvote atjungti po 15 minučių neveiklumo.',
 resetDemo: 'Pradėti demo iš naujo', role: 'Meistras · Byggmester AS',
-  appTagline: 'Jūsų diena objekte', meSharing: 'Aš (bendrinama)', meHidden: 'Aš (paslėpta)', mainMenu: 'Pagrindinis meniu',
+  appTagline: 'Feltlogg', meSharing: 'Aš (bendrinama)', meHidden: 'Aš (paslėpta)', mainMenu: 'Pagrindinis meniu',
 };
 
 const lv: Dict = {
@@ -499,7 +500,7 @@ const lv: Dict = {
   passkeyActive: 'Aktīva šajā tālrunī', passkeyNone: 'Nav izveidota', logout: 'Izrakstīties',
   idleLoggedOut: 'Jūs tikāt izrakstīts pēc 15 minūšu neaktivitātes.',
 resetDemo: 'Sākt demo no jauna', role: 'Amatnieks · Byggmester AS',
-  appTagline: 'Jūsu diena objektā', meSharing: 'Es (kopīgots)', meHidden: 'Es (paslēpts)', mainMenu: 'Galvenā izvēlne',
+  appTagline: 'Feltlogg', meSharing: 'Es (kopīgots)', meHidden: 'Es (paslēpts)', mainMenu: 'Galvenā izvēlne',
 };
 
 const ro: Dict = {
@@ -592,7 +593,7 @@ const ro: Dict = {
   passkeyActive: 'Activă pe acest telefon', passkeyNone: 'Nu a fost creată', logout: 'Deconectează-te',
   idleLoggedOut: 'Ai fost deconectat după 15 minute de inactivitate.',
 resetDemo: 'Repornește demo-ul', role: 'Meșter · Byggmester AS',
-  appTagline: 'Ziua ta pe teren', meSharing: 'Eu (partajat)', meHidden: 'Eu (ascuns)', mainMenu: 'Meniu principal',
+  appTagline: 'Feltlogg', meSharing: 'Eu (partajat)', meHidden: 'Eu (ascuns)', mainMenu: 'Meniu principal',
 };
 
 export const translations: Record<Lang, Dict> = { no, en, pl, lt, lv, ro };

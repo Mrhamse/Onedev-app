@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useApp } from '../state/AppContext';
 import { JOBS } from '../data/jobs';
 import type { Tab } from '../state/AppContext';
-// Logoen «Dagen i felt». Vite gjør importen om til riktig filadresse i bygget.
+// Logoen «Feltlogg». Vite gjør importen om til riktig filadresse i bygget.
 import logo from '../assets/logo-svart-bakgrunn.svg';
 
 // ---------- Ikoner (SVG-strek, 24x24) ----------
@@ -141,7 +141,7 @@ export function Logo() {
   return (
     <div className="logo">
       {/* Logoen har egne runde hjørner og svart bakgrunn, så den trenger ingen ekstra ramme */}
-      <img src={logo} alt="Dagen i felt" width={40} height={40} />
+      <img src={logo} alt="Feltlogg" width={40} height={40} />
       <div><div className="logo-name">OneDev</div><div className="logo-sub">{t('appTagline')}</div></div>
     </div>
   );

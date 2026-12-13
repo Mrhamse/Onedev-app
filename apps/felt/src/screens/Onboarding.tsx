@@ -6,7 +6,7 @@ import { BackLink, Button, Icon, Logo, Page } from '../components/ui';
 import { USER } from '../data/jobs';
 // Tilgang per rolle: finner demobrukeren (og dermed rollen) til e-posten ved innlogging
 import { findLoginUser } from '../data/users';
-// Logoen «Dagen i felt», vist stort på «Hei igjen»-skjermen
+// Logoen «Feltlogg», vist stort på «Hei igjen»-skjermen
 import logo from '../assets/logo-svart-bakgrunn.svg';
 // Stiler bare for personvernskjermen (klasser som starter med pv-)
 import './privacy.css';
@@ -351,8 +351,8 @@ export function ReloginScreen() {
   return (
     <Page bottom={<><Button icon="face" onClick={loginNow} disabled={scanning}>{scanning ? t('pkScanning') : t('loginPasskey')}</Button><Button variant="ghost" onClick={() => reset({ name: 'login' })}>{t('useEmail')}</Button></>}>
       <div className="center-col pt-80">
-        {/* Ny logo «Dagen i felt» i stedet for det gamle skjold-ikonet */}
-        <img src={logo} alt="Dagen i felt" width={56} height={56} />
+        {/* Logoen «Feltlogg» i stedet for det gamle skjold-ikonet */}
+        <img src={logo} alt="Feltlogg" width={56} height={56} />
         <h1 className="center">{t('hiAgain', { name: USER.firstName })}</h1>
         <p className="muted center">{t('lookAtScreen')}</p>
         <button className={`big-icon xl${scanning ? ' pulse' : ''}`} onClick={loginNow} aria-label={t('loginPasskey')}><Icon name="face" size={56} stroke={1.8} /></button>
