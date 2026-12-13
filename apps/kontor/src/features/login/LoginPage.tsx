@@ -3,7 +3,7 @@ import { demoAccounts, type DemoAccount, type OfficeAccount } from './demoAccoun
 // Rollenavnene på demoknappene hentes fra den felles tilgangsmodulen
 import { ROLE_LABELS } from '@onedev/shared/roles';
 import './login.css';
-// Logoen «Dagen i felt», vist over «OneDev Kontor» på innloggingen
+// Logoen «Feltlogg», vist over «OneDev Kontor» på innloggingen
 import logo from '../../assets/logo-svart-bakgrunn.svg';
 
 export function LoginPage({ onLogin, onFailedLogin }: {
@@ -37,8 +37,8 @@ export function LoginPage({ onLogin, onFailedLogin }: {
     <main className="login">
       <div className="login-content">
         <header className="login-copy">
-          {/* Logoen «Dagen i felt» over navnet på innloggingssiden */}
-          <img src={logo} alt="Dagen i felt" width={48} height={48} />
+          {/* Logoen «Feltlogg» over navnet på innloggingssiden */}
+          <img src={logo} alt="Feltlogg" width={48} height={48} />
           <p className="login-brand">OneDev Kontor</p>
           <h1>Logg inn</h1>
         </header>

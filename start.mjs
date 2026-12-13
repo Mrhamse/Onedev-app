@@ -321,7 +321,7 @@ function openBrowser(url) {
 function printWelcome() {
   console.log(`
 ==============================================================
-  OneDev «Dagen i felt» kjører
+  OneDev «Feltlogg» kjører
 ==============================================================
   Begge er åpnet i hver sin fane i nettleseren din:
   Kontorwebben:  ${KONTOR_URL}

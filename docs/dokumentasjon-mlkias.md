@@ -583,3 +583,22 @@ Ingen kode i appene eller serveren er endret.
 
 **Slik tester du:** Kjør `node start.mjs`. Under «Demokontoer» i terminalen står det at SMS-koden fylles inn av seg
 selv, uten noe fast tall. Logg inn i feltappen med **Demo: ansatt**: koden fylles inn etter noen sekunder.
+
+## Nytt appnavn: «Feltlogg» (13.12)
+
+**Hva:** Appen heter nå **Feltlogg** i stedet for «Dagen i felt». Navnet er et egennavn, så det står likt på alle
+6 språk. Før ble undertittelen oversatt, for eksempel «Your day in the field».
+
+| Hvor | Før | Nå |
+|---|---|---|
+| Fanetittel i feltappen (`apps/felt/index.html`) | OneDev – Dagen i felt | OneDev – Feltlogg |
+| Undertittel ved logoen (`appTagline` i `translations.ts`, 6 språk) | Dagen i felt (oversatt) | Feltlogg |
+| Alt-tekst på logoen (`ui.tsx`, `Onboarding.tsx`, `Sidebar.tsx`, `LoginPage.tsx`) | Dagen i felt | Feltlogg |
+| `aria-label` i de fire logofilene (`logo-svart-bakgrunn.svg`) | Dagen i felt logo | Feltlogg logo |
+| `README.md` og meldingen i terminalen fra `start.mjs` | Dagen i felt | Feltlogg |
+
+«OneDev Kontor» er navnet på kontorwebben og er ikke endret. Seksjonene over viser det gamle navnet, fordi de
+beskriver hvordan det var da endringene ble gjort.
+
+**Slik tester du:** Kjør `node start.mjs`. Terminalen skriver «OneDev «Feltlogg» kjører». Fanen med feltappen heter
+«OneDev – Feltlogg», og under «OneDev» øverst i appen står «Feltlogg». Bytt språk: navnet er det samme.

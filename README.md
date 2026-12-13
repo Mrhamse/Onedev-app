@@ -1,4 +1,4 @@
-# OneDev – Dagen i felt
+# OneDev – Feltlogg
 
 Klikkbar prototype laget av team **IT-DEFEND** i Design Sprint-emnet ved Høyskolen Kristiania.
 Prosjektet har tre deler som kjører sammen på din egen PC:
