@@ -1,14 +1,14 @@
-// start.mjs – starter hele OneDev-prototypen med én kommando: node start.mjs
+// start.mjs – starter hele OneDev-prototypen med en kommando: node start.mjs
 //
 // Skriptet er laget for eksaminator. Det gjør dette, i denne rekkefølgen:
 //   1. Sjekker at Node er 22.14 eller nyere.
 //   2. Sjekker at portene 3001, 5173 og 5174 er ledige.
-//   3. Kjører «npm ci» én gang i roten hvis node_modules mangler (npm workspaces
+//   3. Kjører «npm ci» en gang i roten hvis node_modules mangler (npm workspaces
 //      installerer pakkene til begge appene).
 //   4. Starter serveren (API), feltappen og kontorwebben.
 //   5. Venter til alle tre svarer, og åpner feltappen og kontorwebben i hver sin fane.
 //   6. Skriver hvor appene ligger og hvilke demokontoer som finnes.
-//   7. Stopper alle tre ordentlig ved Ctrl+C, eller hvis én av dem krasjer.
+//   7. Stopper alle tre ordentlig ved Ctrl+C, eller hvis en av dem krasjer.
 //
 // Bare moduler som følger med Node brukes. Ingen ekstra npm-pakker.
 // Sikkerhet: alt lytter bare på 127.0.0.1, altså bare denne PC-en.
@@ -125,7 +125,7 @@ function npmCi(cwd) {
 }
 
 async function installIfMissing() {
-  // Med npm workspaces installeres pakkene til begge appene med én «npm ci» i roten.
+  // Med npm workspaces installeres pakkene til begge appene med en «npm ci» i roten.
   const folders = [
     { cwd: ROOT, name: 'roten (feltappen og kontorwebben)' },
   ];
@@ -210,7 +210,7 @@ function startServices() {
       env: { ...process.env, ...service.env },
       stdio: ['ignore', 'pipe', 'pipe'],
       // På Mac og Linux får hver prosess sin egen prosessgruppe, så vi kan stoppe
-      // den og alle underprosessene (for eksempel esbuild) på én gang.
+      // den og alle underprosessene (for eksempel esbuild) på en gang.
       // På Windows ville detached åpnet et nytt vindu, så der bruker vi taskkill i stedet.
       detached: !IS_WINDOWS,
     });
@@ -348,7 +348,7 @@ function printWelcome() {
 // Steg 7: stopp alt ordentlig
 // ---------------------------------------------------------------------------
 
-// Stopper én prosess med alle underprosessene.
+// Stopper en prosess med alle underprosessene.
 function killTree(child) {
   if (child.exited || !child.pid) return;
   if (IS_WINDOWS) {

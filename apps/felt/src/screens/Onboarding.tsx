@@ -89,7 +89,7 @@ export function LoginScreen() {
           </div>
         </label>
         {error && <p className="error">{error}</p>}
-        {/* Demobruker: feltappen er bare for arbeidere, så det finnes bare én demobruker her.
+        {/* Demobruker: feltappen er bare for arbeidere, så det finnes bare en demobruker her.
             Ledere og kontor logger inn på kontorwebben. E-posten er ikke ekte (example.com).
             Knappen logger inn direkte, uten passord (sikkerhetssak 4). */}
         <div className="row-10 wrap">

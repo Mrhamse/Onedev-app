@@ -9,11 +9,21 @@ Prosjektet har tre deler som kjører sammen på din egen PC:
 | Kontorwebben | Nettside for kontoret og leder: dagens oppdrag, hva som haster, kart og lederinnsyn | `apps/kontor/` |
 | Serveren (API) | Liten Node-server med demooppdragene som kontorwebben henter | `apps/kontor/server/` |
 
-Bygget med **React + TypeScript + Vite**. Oppdrag og innlogging bruker demodata. Feltappen kan bruke GPS på vakt hvis posisjon er slått på og brukeren gir nettleseren tilgang. Kontoret bruker et simulert punkt og får bare vite om posisjon er slått av.
+Bygget med **React + TypeScript + Vite**, som npm workspaces i ett repo. Oppdrag og innlogging bruker demodata. Feltappen kan bruke GPS på vakt hvis posisjon er slått på og brukeren gir nettleseren tilgang. Kontoret bruker et simulert punkt og får bare vite om posisjon er slått av.
+
+## Mappestruktur
+
+| Mappe | Innhold |
+| --- | --- |
+| `apps/felt/` | Feltappen |
+| `apps/kontor/` | Kontorwebben, og serveren i `apps/kontor/server/` |
+| `packages/shared/` | Kode som begge appene bruker: roller og tilgang, API-klient, datakontrakt og CSP |
+| `start.mjs` | Startskriptet som starter alt med en kommando |
+| `docs/` | Dokumentasjon av oppgavene til hver i teamet |
 
 ## Krav
 
-- **Node.js 22.18 eller nyere.** Last ned LTS-versjonen fra [nodejs.org](https://nodejs.org). npm følger med.
+- **Node.js 22.18 eller nyere.** `start.mjs` godtar 22.14, men testene trenger 22.18. Last ned LTS-versjonen fra [nodejs.org](https://nodejs.org). npm følger med.
 - **Internett** for:
   - første oppstart (pakkene installeres med `npm ci`)
   - kart (OpenStreetMap)
@@ -46,9 +56,11 @@ Du trenger ikke åpne noe for hånd. Fanene er:
 
 Feltappen vises gjennom kontorwebbens adresse. Da kan kontoret lese det som lagres i feltappen. Prøv for eksempel å trykke **Fullført** på et oppdrag i feltappen og se det på kontoret. Lukker du en fane, åpner du adressen igjen i **samme nettleser**.
 
-Under **Meg** kan du endre tekststørrelse, tema og varsler. Varslene vises i den åpne feltappen når oppdrag endres i API-et. Vil du sjekke posisjon, åpner du feltappen og kontorwebben som leder i hver sin fane. Når du slår av **Posisjon følger vakta**, skal kontoret vise «Posisjon er slått av» under **Ansatte**.
+Under **Meg** i feltappen kan du endre tekststørrelse, tema og varsler. Varslene vises i den åpne feltappen når oppdrag endres i API-et.
 
-**Stopp alt med Ctrl+C** i terminalen. Skriptet stopper alle tre delene og sjekker at portene er ledige igjen. Krasjer én av delene, stopper skriptet de andre også.
+Vil du sjekke posisjon: start vakt i feltappen, og logg inn som **Leder** på kontorwebben i den andre fanen. Slår du av **Posisjon følger vakta** under Meg, viser kontoret «Posisjon er slått av» under **Ansatte**.
+
+**Stopp alt med Ctrl+C** i terminalen. Skriptet stopper alle tre delene og sjekker at portene er ledige igjen. Krasjer en av delene, stopper skriptet de andre også.
 
 ## Hvis en port er opptatt
 
@@ -99,6 +111,10 @@ Feltappen er bare for ansatte i felt. Kontor og leder bruker kontorwebben.
 | Vakt med tidtaker, statistikk og logg | `apps/felt/src/screens/ShiftProfile.tsx` |
 | Tilstand (lagres i nettleseren) og navigasjon | `apps/felt/src/state/AppContext.tsx` |
 | Demodata (oppdrag, kunder) | `apps/felt/src/data/jobs.ts` |
+| Meg: tekststørrelse, tema, varsler og posisjon | `apps/felt/src/screens/ProfileScreen.tsx`, `apps/felt/src/state/Preferences.tsx` |
+| Roller og tilgang (felles for begge appene) | `packages/shared/roles.ts` |
+| Automatisk utlogging etter 15 minutter uten aktivitet | `apps/felt/src/state/session.ts` |
+| Content Security Policy i det ferdige bygget | `packages/shared/csp.ts` |
 | Kontorwebben og serveren | `apps/kontor/` (se `apps/kontor/README.md`) |
 
 ## For utviklere i teamet
@@ -106,10 +122,13 @@ Feltappen er bare for ansatte i felt. Kontor og leder bruker kontorwebben.
 `node start.mjs` er laget for eksaminator. Når du utvikler, kan du starte delene hver for seg. Se `apps/kontor/README.md` og `docs/dokumentasjon-mlkias.md`.
 
 ```bash
-npm ci           # første gang
-npm run dev      # bare feltappen, på http://localhost:5173
-npm run build    # bygger begge appene til apps/felt/dist og apps/kontor/dist (sjekker også TypeScript-feil)
-npm test         # tester begge appene
+npm ci               # første gang
+npm run dev          # bare feltappen, på http://localhost:5173 (samme som dev:felt)
+npm run dev:api      # bare serveren, på http://127.0.0.1:3001
+npm run dev:kontor   # bare kontorwebben, på http://127.0.0.1:5174 (trenger serveren)
+npm run build        # bygger begge appene til apps/felt/dist og apps/kontor/dist (sjekker også TypeScript-feil)
+npm test             # tester begge appene
+npm run lint         # sjekker koden med oxlint
 ```
 
 For å teste layouten på en ekte telefon, kjør `npm run dev -w apps/felt -- --host` og åpne Vites **Network**-adresse på telefonen. Telefonen og datamaskinen må være på samme Wi-Fi. Prøv både stående og liggende, og sjekk at du kan rulle til siste rad i **Meg**.

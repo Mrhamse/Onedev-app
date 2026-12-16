@@ -18,9 +18,9 @@ Kort sagt: **OpenStreetMap** til selve kartet (Leaflet), og **Kartverket/Geonorg
 
 ## Hvordan det funker
 
-1. Oppdragene i `src/data/jobs.ts` har adresse + fallback-koordinater.
+1. Oppdragene i `src/data/jobs.ts` har adresse og reservekoordinater.
 2. Når kartet åpnes, spør `JobMap` Geonorge om lat/lon og setter pins.
-3. Når du starter vakt (ikke pause), starter GPS. Blå prikk = deg.
+3. Når du starter vakt og **Posisjon følger vakta** er slått på under Meg, starter GPS. Blå prikk = deg.
 4. Underteksten kan vise «Nær …» hvis Geonorge finner en adresse nær deg.
 5. Før `punktsok` rundes koordinatene av til 3 desimaler (omtrent 100 meter). Kartverket får ikke den nøyaktige GPS-en. Personvernskjermen sier at adressen slås opp hos Kartverket.
 6. Pause / avslutt vakt → GPS stoppes.
@@ -29,4 +29,4 @@ Kart-UI ligger i `src/screens/MapScreens.tsx`.
 
 ## Teste GPS
 
-Åpne appen i Chrome/Safari (helst mobil), gå til Kart, start vakt, og tillat posisjon. Fungerer dårlig i noen innebygde preview-browsere.
+Åpne appen i Chrome/Safari (helst mobil), gå til Kart, start vakt, og tillat posisjon. Fungerer dårlig i noen innebygde nettlesere, for eksempel forhåndsvisningen i en editor.

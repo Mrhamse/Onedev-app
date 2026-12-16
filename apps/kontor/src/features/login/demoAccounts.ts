@@ -1,5 +1,5 @@
-// Rollene og rollenavnene (før roleLabels her) ligger nå i den felles
-// tilgangsmodulen shared/roles.ts, som både kontorwebben og feltappen bruker.
+// Rollene og rollenavnene ligger i den felles tilgangsmodulen
+// packages/shared/roles.ts, som både kontorwebben og feltappen bruker.
 import type { Role } from '@onedev/shared/roles';
 
 export type OfficeAccount = { name: string; role: Role };

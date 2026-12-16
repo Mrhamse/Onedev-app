@@ -110,7 +110,7 @@ export function JobScreen({ jobId }: { jobId: string }) {
 
   // Tidspunktet oppdraget ble åpnet. Vi bruker det til å måle hvor lang tid
   // registreringen tar (sprintmålet er under 30 sekunder).
-  // useState med en funksjon gjør at verdien bare settes én gang, når skjermen åpnes.
+  // useState med en funksjon gjør at verdien bare settes en gang, når skjermen åpnes.
   const [openedAt] = useState(() => Date.now());
 
   // «Fullført» med ett trykk: lagrer jobben som ferdig, går tilbake til Hjem og

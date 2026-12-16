@@ -40,7 +40,7 @@ function mapAdresse(a: GeonorgeAdresse): GeoAddress | null {
   };
 }
 
-// Vanlig søk, typ "Kirkegata 24 Oslo"
+// Vanlig søk, for eksempel "Kirkegata 24 Oslo"
 export async function searchAddress(query: string, limit = 5): Promise<GeoAddress[]> {
   const q = query.trim();
   if (!q) return [];
@@ -74,7 +74,7 @@ export async function searchNear(point: LatLng, radiusMeters = 200, limit = 10, 
   return (data.adresser ?? []).map(mapAdresse).filter((a): a is GeoAddress => a != null);
 }
 
-// Slår opp alle jobbene samtidig. Hvis én feiler, hopper vi bare over den.
+// Slår opp alle jobbene samtidig. Hvis en feiler, hopper vi bare over den.
 export async function lookupMany(
   items: { id: string; address: string }[],
 ): Promise<Map<string, LatLng>> {
@@ -85,7 +85,7 @@ export async function lookupMany(
         const hit = await lookupAddress(address);
         if (hit) out.set(id, hit.point);
       } catch {
-        // da bruker UI fallback-koordinatene i jobs.ts
+        // Da bruker appen reservekoordinatene i jobs.ts
       }
     }),
   );

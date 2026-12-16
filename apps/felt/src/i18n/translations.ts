@@ -60,7 +60,7 @@ const no = {
   statusDone: 'Ferdig', photosAttached: '{n} bilde(r) lagt ved', registeredAt: 'Registrert kl. {time} på {n} sek.',
   // Registreringsflyt: Fullført-knapp og lister for åpne/fullførte oppdrag
   markDoneBtn: 'Fullført', openJobs: 'ÅPNE OPPDRAG ({n})', doneJobs: 'FULLFØRT ({n})', savedAt: 'Lagret kl. {time}',
-  // Tilgang per rolle: demobrukere ved innlogging, teamets oppdrag (leder) og ingen tilgang
+  // Tilgang per rolle: demoknappen ved innlogging og meldingen når brukeren ikke har tilgang
   demoEmployee: 'Demo: ansatt', noAccess: 'Du har ikke tilgang til dette oppdraget.',
   typeInspection: 'Befaring', typeInstall: 'Montering', typeService: 'Service',
   jBath: 'Befaring bad', jKitchen: 'Befaring kjøkken', jDoor: 'Montering av innerdør', jHeat: 'Service varmepumpe',

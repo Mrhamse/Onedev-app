@@ -21,14 +21,14 @@ Den blir grunnlaget for PDF-dokumentasjonen når sprinten er ferdig.
 
 **Brukerhistorie:** Som håndverker vil jeg se dagens oppdrag, åpne et oppdrag, trykke «Fullført» og se at det er lagret.
 
-**Kobling til sprintspørsmålet:** Kan en håndverker registrere en jobb på under 30 sekunder med én hånd?
+**Kobling til sprintspørsmålet:** Kan en håndverker registrere en jobb på under 30 sekunder med en hånd?
 Før måtte brukeren gjennom Snakk eller Skriv og så trykke Lagre. Nå holder det med ett trykk.
 
 ### Hva som er endret
 
 | Fil | Endring | Hvorfor |
 |---|---|---|
-| `src/screens/Home.tsx` (JobScreen) | Ny stor «Fullført»-knapp. Den måler tiden fra oppdraget ble åpnet, lagrer jobben som ferdig, går til Hjem og viser varsel med «Angre». | Færre trykk = raskere registrering med én hånd. «Angre» gjør at et feiltrykk er lett å rette. |
+| `src/screens/Home.tsx` (JobScreen) | Ny stor «Fullført»-knapp. Den måler tiden fra oppdraget ble åpnet, lagrer jobben som ferdig, går til Hjem og viser varsel med «Angre». | Færre trykk = raskere registrering med en hånd. «Angre» gjør at et feiltrykk er lett å rette. |
 | `src/screens/Home.tsx` (JobScreen) | Når jobben er lagret, vises «Lagret kl. HH:MM» og en Angre-knapp i stedet for Fullført-knappen. | Brukeren ser tydelig at registreringen er lagret. |
 | `src/screens/Home.tsx` (HomeScreen) | Lista er delt i «Åpne oppdrag (n)» og «Fullført (n)». | Brukeren ser hva som gjenstår og hva som er gjort. |
 | `src/state/AppContext.tsx` (delt fil) | `undoDone` fjerner nå hendelsen for riktig jobb i vaktloggen. | Feilretting: før ble bare den siste hendelsen fjernet, som kunne være en pause. |
@@ -100,7 +100,7 @@ Alle bildene har `alt="Dagen i felt"`. `npm.cmd run build` går uten feil i begg
    - Fanen i nettleseren viser den nye faviconen.
    - Språkvalg og innlogging viser logoen øverst.
    - Logg ut når du har passnøkkel: «Hei igjen»-skjermen viser den store logoen.
-2. **Kontorwebben:** i `onedev-kontor`, kjør `npm.cmd run dev:api` i én terminal og
+2. **Kontorwebben:** i `onedev-kontor`, kjør `npm.cmd run dev:api` i en terminal og
    `npm.cmd run dev -- --port 5174 --strictPort` i en annen. Åpne http://127.0.0.1:5174
    - Fanen viser den nye faviconen.
    - Innloggingssiden viser logoen over «OneDev Kontor».
@@ -257,7 +257,7 @@ Leder-rollen vises i kontorwebben. Se «Feltappen er bare for arbeidere» neders
 ### Merge med main 2.12 (kart fra Sadiq)
 
 Mens denne grenen ventet, ble ekte kart (OpenStreetMap, Geonorge og GPS) merget til `main`.
-Det ga én konflikt i `src/data/jobs.ts`: Sadiq byttet `pin` (tegnet kart) med `coords` (ekte koordinater),
+Det ga en konflikt i `src/data/jobs.ts`: Sadiq byttet `pin` (tegnet kart) med `coords` (ekte koordinater),
 på de samme linjene som vi la til `assignedTo`.
 
 **Løsning:** Vi beholdt alt fra Sadiq og la `assignedTo: 'u1'` tilbake på hver jobb.
@@ -268,7 +268,7 @@ og `npm audit` fant 0 sårbarheter. `npm.cmd run build` gikk uten feil.
 
 ### Sprint 2: felles roller for begge appene (7.12)
 
-**Mål:** Én tilgangsmatrise for hele løsningen, uten gammel, dobbel rollelogikk.
+**Mål:** En tilgangsmatrise for hele løsningen, uten gammel, dobbel rollelogikk.
 
 **Hvor den felles modulen ligger:** `onedev-kontor/shared/roles.ts`, i mappa kontorwebben allerede bruker til kode
 som deles med feltappen (`jobContract.ts`, `jobsApi.ts`). Kontorwebbens Vite slipper ikke til filer utenfor
@@ -291,7 +291,7 @@ Feltappens roller er endret i stedet: `ansatt` heter nå `worker`, og `leder` he
 | `src/i18n/translations.ts` | Ny nøkkel `loginWrong` (feilmelding ved innlogging, før fast norsk tekst i koden) og ny tekst i `demoNote` på alle 6 språk. |
 | `.gitignore` | `.claude/` lagt til (lokale Claude Code-innstillinger med filstier fra egen PC, skal aldri i git). |
 
-**Konflikt med Faisals innlogging:** På `main` godtok innloggingen bare én fast bruker (`ola.nordmann@byggmester.no`).
+**Konflikt med Faisals innlogging:** På `main` godtok innloggingen bare en fast bruker (`ola.nordmann@byggmester.no`).
 Grenen vår hadde to demobrukere og `login(email)` som velger rolle. **Løsning:** Faisals sjekk er beholdt
 (gyldig e-post, riktig passord, ellers feilmelding), men den godtar nå demobrukerne som kan logge inn
 (`ansatt@example.com` og `leder@example.com`). `byggmester.no` er fjernet, fordi det kan være et ekte domene.
@@ -300,7 +300,7 @@ Feilmeldingen er flyttet til oversettelsene. `demoNote` sa «alle e-poster og pa
 **Sjekket:** `npm.cmd run build` uten feil i begge appene. Kontorwebbens egne tester består
 (`test:sync` 3 av 3, `test:contrast` 2 av 2). Ingen gamle rollenavn eller `roleLabels` igjen i koden.
 
-**Slik starter du kontorwebben:** i `onedev-kontor`, kjør `npm.cmd run dev:api` i én terminal og
+**Slik starter du kontorwebben:** i `onedev-kontor`, kjør `npm.cmd run dev:api` i en terminal og
 `npm.cmd run dev -- --port 5174 --strictPort` i en annen. Åpne http://127.0.0.1:5174
 
 **Til Karl:** Rollene hans heter fortsatt `staff` og `leader`. Bruk `can()` fra `shared/roles.ts`
@@ -488,7 +488,7 @@ så en arbeider fortsatt bare ser egne oppdrag.
 | Fil | Endring |
 |---|---|
 | `src/screens/Onboarding.tsx` | Knappen «Demo: leder» er fjernet. Bare «Demo: ansatt» er igjen. |
-| `src/data/users.ts` | Bare én demobruker (Demo Ansatt, `worker`). Demo Leder, Demo Ansatt 2, `canLogIn`, `TeamJob` og `TEAM_JOBS` er fjernet. |
+| `src/data/users.ts` | Bare en demobruker (Demo Ansatt, `worker`). Demo Leder, Demo Ansatt 2, `canLogIn`, `TeamJob` og `TEAM_JOBS` er fjernet. |
 | `src/screens/Home.tsx` | Seksjonen «TEAMETS OPPDRAG» er fjernet. Lista viser egne oppdrag. |
 | `src/i18n/translations.ts` | Nøklene `demoLeader`, `teamJobs` og `assignedTo` er fjernet på alle 6 språk (brukes ikke lenger). |
 
@@ -503,7 +503,7 @@ I kontorwebben virker **Leder** og **Kontormedarbeider** som før.
 
 ## Startskript for eksaminator: `node start.mjs` (8.12)
 
-**Hvorfor:** Eksaminator får prosjektet som zip og skal kunne starte alt med én kommando. Før måtte man åpne tre
+**Hvorfor:** Eksaminator får prosjektet som zip og skal kunne starte alt med en kommando. Før måtte man åpne tre
 terminaler, kjøre `npm ci` to steder og sette `FIELD_APP_PORT` med ulik syntaks i PowerShell og på Mac/Linux.
 
 **Hva skriptet gjør (`start.mjs` i roten):**
@@ -518,7 +518,7 @@ terminaler, kjøre `npm ci` to steder og sette `FIELD_APP_PORT` med ulik syntaks
    i hver sin fane i standard nettleser. Feltappen åpnes først og kontorwebben 1,5 sekunder senere, så
    eksaminator ser kontoret først. Pausen sørger for at fanene kommer i riktig rekkefølge.
 6. Skriver adressene, demokontoene (sjekket mot koden) og at Ctrl+C stopper alt.
-7. Ved Ctrl+C, eller hvis én del krasjer, stoppes alle tre med hele prosesstreet. På Windows brukes `taskkill /T /F`,
+7. Ved Ctrl+C, eller hvis en del krasjer, stoppes alle tre med hele prosesstreet. På Windows brukes `taskkill /T /F`,
    på Mac og Linux stoppes prosessgruppen. Til slutt sjekker skriptet at portene er ledige igjen.
 
 **Valg underveis:**

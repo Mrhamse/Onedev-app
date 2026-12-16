@@ -1,4 +1,4 @@
-# Logs
+# Logger
 logs
 *.log
 npm-debug.log*
@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 
-# Editor directories and files
+# Mapper og filer fra editorer
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -28,6 +28,4 @@ dist-ssr
 .env.*
 !.env.example
 
-# Lokale innstillinger for Claude Code (godkjente kommandoer, filstier på egen PC).
-# Har ingenting med appen å gjøre og skal aldri i git.
-.claude/
+

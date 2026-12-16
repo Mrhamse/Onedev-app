@@ -6,7 +6,7 @@ import type { Role } from '@onedev/shared/roles';
 // så den kan aldri gå til en ekte person.
 //
 // Feltappen er bare for arbeidere (rollen worker). Ledere og kontor bruker
-// kontorwebben, som har egne demokontoer (onedev-kontor/src/features/login/demoAccounts.ts).
+// kontorwebben, som har egne demokontoer (apps/kontor/src/features/login/demoAccounts.ts).
 export interface DemoUser {
   id: string;
   name: string;
