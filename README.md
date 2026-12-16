@@ -149,9 +149,3 @@ All tekst ligger i `apps/felt/src/i18n/translations.ts`. Legg nøkkelen inn i `n
 TypeScript gir feil hvis et språk mangler en nøkkel. Bruk teksten i en komponent med `t('nøkkel')`.
 
 > Oversettelsene til polsk, litauisk, latvisk og rumensk bør sjekkes av noen som snakker språket før appen brukes på ekte.
-
-### Publisere på nett (GitHub Pages)
-
-Repoet har en ferdig workflow i `.github/workflows/deploy.yml`.
-Slå den på under **Settings → Pages → Source: GitHub Actions**. Etter neste push til `main` får feltappen en lenke som kan åpnes på mobil.
-Bare feltappen publiseres. Kontorwebben og serveren må kjøres lokalt med `node start.mjs`.
