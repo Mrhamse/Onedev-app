@@ -81,7 +81,7 @@ export function VoiceScreen({ jobId }: { jobId: string }) {
     if (busy.current) return;
     const intent = matchCommand(finalText, lang);
     if (intent !== 'none') run(intent);
-    // Bevisst bare finalText og lang: run() skal kjøre én gang per ny tolket setning.
+    // Bevisst bare finalText og lang: run() skal kjøre en gang per ny tolket setning.
   }, [finalText, lang]);
 
   const finish = () => { stop(); stopSpeaking(); const p = parseSpeech(text, lang); go({ name: 'review', jobId, result: p.result, nextStep: p.nextStep, startedAt }); };
@@ -180,10 +180,10 @@ export function CommandScreen({ jobId }: { jobId: string }) {
     });
     // Ikke kutt «Avbrutt» som akkurat har startet når brukeren går tilbake
     return () => { alive = false; if (!cancelled.current) stopSpeaking(); };
-    // Kjører én gang når skjermen åpnes
+    // Kjører en gang når skjermen åpnes
   }, []);
 
-  // 2. Marker som fullført når tiden er ute. Toasten lar brukeren angre i 10 sekunder etterpå.
+  // 2. Marker som fullført når tiden er ute. Meldingen lar brukeren angre i 10 sekunder etterpå.
   useEffect(() => {
     if (!waiting) return;
     const id = window.setTimeout(() => {
@@ -193,7 +193,7 @@ export function CommandScreen({ jobId }: { jobId: string }) {
       showToast({ text: t('markedDone', { job: t(job.title) }), undo: () => undoDone(jobId) }, 10000);
     }, CANCEL_WINDOW_MS);
     return () => window.clearTimeout(id);
-    // Kjører én gang når ventetiden starter
+    // Kjører en gang når ventetiden starter
   }, [waiting]);
 
   const cancel = () => {
@@ -207,7 +207,7 @@ export function CommandScreen({ jobId }: { jobId: string }) {
   // «avbryt» / «angre» mens vi venter
   useEffect(() => {
     if (matchCommand(finalText, lang) === 'cancel') cancel();
-    // Bevisst bare finalText: sjekkes én gang per ny tolket setning
+    // Bevisst bare finalText: sjekkes en gang per ny tolket setning
   }, [finalText]);
 
   return (

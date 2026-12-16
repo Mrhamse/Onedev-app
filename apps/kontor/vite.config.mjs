@@ -12,7 +12,7 @@ export default defineConfig(({ command, isPreview }) => {
     throw new Error('FIELD_APP_PORT må være et portnummer fra 1 til 65535.');
   }
 
-  // Begge fanene bruker kontorets adresse når vi kobler til den originale feltappen.
+  // Begge fanene bruker kontorets adresse når kontorwebben er koblet til feltappen.
   const fieldProxy = fieldAppPort ? {
     '/felt/': { target: `http://127.0.0.1:${fieldAppPort}`, ws: true },
   } : {};

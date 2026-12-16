@@ -1,5 +1,5 @@
 // Hook som henter GPS og (valgfritt) nærmeste adresse fra Geonorge.
-// Sett active=false for å stoppe tracking (f.eks. pause / ikke på vakt).
+// Sett active=false for å stoppe sporingen (f.eks. pause / ikke på vakt).
 
 import { useCallback, useEffect, useState } from 'react';
 import { readPositionEnabled, subscribePositionPreference } from '@onedev/shared/positionPreference';
@@ -18,7 +18,7 @@ export function useLiveLocation(active: boolean) {
   const [locating, setLocating] = useState(false);
   const [nonce, setNonce] = useState(0);
 
-  // Knappen "Prøv igjen" bump'er nonce så effecten kjører på nytt
+  // Knappen «Prøv igjen» øker nonce, så effekten kjører på nytt
   const retry = useCallback(() => {
     setError(null);
     setLocating(true);

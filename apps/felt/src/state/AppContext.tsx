@@ -109,7 +109,7 @@ interface Ctx extends Persisted {
   t: (k: Key, vars?: Record<string, string | number>) => string;
   setLang: (l: Lang) => void;
   user: DemoUser; // innlogget demobruker
-  role: Role;     // rollen til innlogget bruker (brukes med can() fra onedev-kontor/shared/roles.ts)
+  role: Role;     // rollen til innlogget bruker (brukes med can() fra packages/shared/roles.ts)
   login: (email: string) => void;
   finishOnboarding: (withPasskey: boolean) => void;
   logout: () => void;
@@ -133,7 +133,7 @@ interface Ctx extends Persisted {
 const AppCtx = createContext<Ctx | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  // Les lagret tilstand én gang. session.expired er true hvis innloggingen gikk ut mens appen var lukket.
+  // Les lagret tilstand en gang. session.expired er true hvis innloggingen gikk ut mens appen var lukket.
   const [session] = useState(loadSession);
   const [data, setData] = useState<Persisted>(session.data);
   const positionEnabled = useSyncExternalStore(subscribePositionPreference, readPositionEnabled);

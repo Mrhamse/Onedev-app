@@ -16,7 +16,7 @@ function readSchedule(filePath) {
 
   if (!isValidDate(saved?.date)) throw new Error('Oppdragsfila har feil format.');
 
-  // Hvis filen bare har én dag fra før, tar vi vare på den og legger til to demodager.
+  // Hvis filen bare har en dag fra før, tar vi vare på den og legger til to demodager.
   const plan = !Array.isArray(saved.days) && Array.isArray(saved.jobs)
     ? createDemoSchedule(saved.date, saved.jobs)
     : saved;

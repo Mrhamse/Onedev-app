@@ -21,7 +21,7 @@
 
 import type { Plugin } from 'vite';
 
-// Hver linje er én regel. 'self' betyr samme adresse som appen selv.
+// Hver linje er en regel. 'self' betyr samme adresse som appen selv.
 const BASE_RULES: Record<string, string[]> = {
   // Alt som ikke har en egen regel under: bare fra appen selv.
   'default-src': ["'self'"],

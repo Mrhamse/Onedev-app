@@ -31,7 +31,7 @@ const count = (value: unknown) => typeof value === 'number' && Number.isSafeInte
 
 function readDemo() {
   const jobs = new Map<string, FieldJob>();
-  // Originalen lagrer hele økten her. Kontoret leser bare feltene om oppdrag.
+  // Feltappen lagrer hele økten her. Kontoret leser bare feltene om oppdrag.
   for (const [id, value] of Object.entries(record(readStorage(fieldKey).jobs))) {
     const item = record(value);
     if (typeof item.done !== 'boolean') continue;

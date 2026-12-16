@@ -22,7 +22,7 @@ export interface Job {
   assignedTo: string; // id til demobrukeren som har oppdraget (se data/users.ts). Brukes til tilgang per rolle.
 }
 
-// Demodata for én arbeidsdag. Byttes ut med API-kall når backend er klar.
+// Demodata for en arbeidsdag. Byttes ut med API-kall når backend er klar.
 // coords er fra Kartverket Adresse-API (sjekket 2026-11-30) – brukes offline/fallback.
 // Sikkerhetssak 6: kundene er tydelig fiktive («Kunde A–D») og numrene starter på 000,
 // så ingen kan forveksles med ekte personer. Adressene er ekte fordi kartet trenger dem.

@@ -29,7 +29,7 @@ function toFix(pos: GeolocationPosition): LocationFix {
 export function canUseGeolocation(): boolean {
   if (typeof window === 'undefined') return false;
   if (!navigator.geolocation) return false;
-  // noen innebygde browsere er ikke "secure context"
+  // Noen innebygde nettlesere regnes ikke som sikre (secure context)
   if (window.isSecureContext === false) return false;
   return true;
 }
@@ -71,7 +71,7 @@ export async function getMyLocation(): Promise<LocationFix> {
   }
 }
 
-// Én GPS-forespørsel per kart. watchPosition ber også om tillatelse og kan stoppes.
+// En GPS-forespørsel per kart. watchPosition ber også om tillatelse og kan stoppes.
 export function watchMyLocation(handlers: {
   onFix: (fix: LocationFix) => void;
   onError?: (kind: LocationErrorKind) => void;

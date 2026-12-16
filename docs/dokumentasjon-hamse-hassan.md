@@ -9,7 +9,7 @@ Stiene viser til strukturen etter flyttingen til `apps/` og `packages/` (se oppg
 
 **Brukerhistorie:** Som håndverker vil jeg alltid ha menyen nederst på skjermen, så jeg kommer til Hjem, Kart, Snakk, Vakt og Meg med tommelen, uten å lete.
 
-**Kobling til sprintspørsmålet:** Kan en håndverker registrere en jobb på under 30 sekunder med én hånd?
+**Kobling til sprintspørsmålet:** Kan en håndverker registrere en jobb på under 30 sekunder med en hånd?
 Menyen ligger der tommelen når, og viser det viktigste uten at man må åpne noe: hvor mange oppdrag som gjenstår, og om vakta går.
 
 **Bakgrunn:** I brukertesten syntes testerne at bunnmenyen var vanskelig å se. Det var utgangspunktet for endringene.
@@ -47,7 +47,7 @@ Merket og prikken bruker tekster fra `translations.ts`, så de følger språkval
 
 **Hvorfor:** Da flere grener var slått sammen, testet jeg hele feltappen på `main` for å se at endringene fungerte sammen.
 
-**Funn:** Innloggingen sa «Demo: alle e-poster og passord fungerer», men etter endringen i «Sikker innlogging» virket bare én demobruker.
+**Funn:** Innloggingen sa «Demo: alle e-poster og passord fungerer», men etter endringen i «Sikker innlogging» virket bare en demobruker.
 Testere ville trodd at appen var ødelagt. Feilmeldingen ved feil innlogging sto i tillegg fast på norsk, og fulgte ikke språkvalget.
 
 **Oppfølging:** Begge deler er rettet i sprint 2: `demoNote` er skrevet om, og feilmeldingen ligger nå i nøkkelen `loginWrong`, oversatt til alle seks språk (se `docs/dokumentasjon-mlkias.md`).
@@ -133,9 +133,9 @@ packages/shared/  roller, oppdragstyper og API-klient (@onedev/shared)
 | 13 importlinjer i begge appene | Byttet til `@onedev/shared/roles`, `/jobContract` og `/jobsApi` | Begge appene henter felles kode på samme måte. |
 | `package.json` (roten) | Ny, med `workspaces` og felles kommandoer: `npm start`, `npm run dev`, `dev:api`, `dev:kontor`, `build`, `test` og `lint` | Alt installeres og startes fra roten. |
 | `apps/felt/package.json` | Ny kommando `npm test` | Testene kjøres likt i begge appene. |
-| `package-lock.json` | Én felles i roten i stedet for to | Én `npm install` for hele prosjektet. |
+| `package-lock.json` | En felles i roten i stedet for to | En `npm install` for hele prosjektet. |
 | `.nvmrc` | Ny, med Node 22.18 | Viser hvilken Node-versjon prosjektet trenger. Testene i feltappen krever 22.18. |
-| `start.mjs` | Tilpasset den nye strukturen: mappene `apps/felt` og `apps/kontor`, én `npm ci` i roten, og Vite finnes både i appens mappe og i roten. Vite slås opp først etter at pakkene er installert. | Startskriptet for eksaminator må virke likt etter flyttingen. Uten den siste endringen krasjet første oppstart. |
+| `start.mjs` | Tilpasset den nye strukturen: mappene `apps/felt` og `apps/kontor`, en `npm ci` i roten, og Vite finnes både i appens mappe og i roten. Vite slås opp først etter at pakkene er installert. | Startskriptet for eksaminator må virke likt etter flyttingen. Uten den siste endringen krasjet første oppstart. |
 | `.github/workflows/deploy.yml` | Publiserer fra `apps/felt/dist` | Ny plassering av feltappens bygg. |
 
 Ingen kode i appene er endret, bare mapper, importlinjer og oppsett.
@@ -147,7 +147,7 @@ Ingen kode i appene er endret, bare mapper, importlinjer og oppsett.
 | `npm run build` | Begge appene bygger uten feil |
 | `npm test` | 15 av 15 bestått (10 + 3 + 2) |
 | `npm audit` | 0 sårbarheter |
-| `node start.mjs` fra ren installasjon | Én `npm ci` i roten. Serveren, feltappen, kontorwebben og feltappen via kontoret svarer. Kontorwebben er koblet til feltappen. |
+| `node start.mjs` fra ren installasjon | En `npm ci` i roten. Serveren, feltappen, kontorwebben og feltappen via kontoret svarer. Kontorwebben er koblet til feltappen. |
 | Ctrl+C | Alt stopper, og portene 3001, 5173 og 5174 er ledige igjen |
 | `node start.mjs` andre gang | Hopper over installasjonen og starter som før |
 
@@ -165,4 +165,4 @@ Ingen kode i appene er endret, bare mapper, importlinjer og oppsett.
 - Logoen ligger i fire like kopier. Den kan flyttes til `packages/shared`.
 - `docs/dokumentasjon-mlkias.md` og README-en til kontorwebben viser til den gamle mappen `onedev-kontor` noen steder.
 
-**Læring:** En stor flytting bør gjøres når ingen andre har åpne grener, og i én samlet PR. Avtal det med teamet først, ellers får alle konflikter.
+**Læring:** En stor flytting bør gjøres når ingen andre har åpne grener, og i en samlet PR. Avtal det med teamet først, ellers får alle konflikter.

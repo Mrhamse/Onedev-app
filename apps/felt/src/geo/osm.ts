@@ -1,5 +1,5 @@
 // OpenStreetMap-fliser + egne markører til Leaflet.
-// Flisene er gratis – husk attributasjonen nederst på kartet.
+// Flisene er gratis, men kildehenvisningen nederst på kartet må være med.
 
 import L from 'leaflet';
 import type { LatLng } from './types';

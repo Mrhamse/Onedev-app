@@ -67,7 +67,7 @@ export function MapScreen() {
         <div className="grow">
           <b>{!shiftStart ? t('notOnShift') : paused ? t('pausedTitle') : sharing ? t('sharingFollows') : t('shiftTitle')}</b>
           <small>{statusSub}</small>
-          {/* liten retry hvis GPS feilet mens man er på vakt */}
+          {/* «Prøv igjen» hvis GPS feilet mens man er på vakt */}
           {sharing && error && !locating ? (
             <button type="button" className="gps-retry-link" onClick={retry}>
               {t('gpsRetry')}

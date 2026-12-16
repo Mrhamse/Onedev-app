@@ -87,7 +87,7 @@ function paintMap(
     }
   }
 
-  // har vi ekte GPS, følg den litt – ellers zoom så alle oppdrag synes
+  // Har vi ekte GPS, følger kartet den. Ellers zoomer det så alle oppdrag synes.
   if (opts.meFix && opts.focusLive) {
     if (!opts.hadLiveBefore) {
       map.setView([me.lat, me.lon], 15, { animate: true });
@@ -157,7 +157,7 @@ export function JobMap({
         redraw();
       })
       .catch(() => {
-        // offline / API nede → jobs.ts-coords gjelder fortsatt
+        // Uten nett, eller hvis API-et er nede, brukes koordinatene fra jobs.ts
       });
 
     // Leaflet trenger ofte en invalidateSize etter at containeren er synlig
